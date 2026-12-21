@@ -62,25 +62,20 @@ class DatabaseDriver implements StorageDriver {
   name = "database";
 
   async put(key: string, data: Buffer): Promise<void> {
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO media_blobs (storage_key, bytes) VALUES ($1, $2)
-       ON CONFLICT (storage_key) DO UPDATE SET bytes = EXCLUDED.bytes`,
-      key,
-      data,
-    );
+    await prisma.mediaBlob.upsert({
+      where: { storageKey: key },
+      create: { storageKey: key, bytes: new Uint8Array(data) },
+      update: { bytes: new Uint8Array(data) },
+    });
   }
 
   async get(key: string): Promise<Buffer | null> {
-    const rows = await prisma.$queryRawUnsafe<Array<{ bytes: Buffer }>>(
-      `SELECT bytes FROM media_blobs WHERE storage_key = $1`,
-      key,
-    );
-    if (!rows.length) return null;
-    return Buffer.from(rows[0].bytes);
+    const row = await prisma.mediaBlob.findUnique({ where: { storageKey: key }, select: { bytes: true } });
+    return row ? Buffer.from(row.bytes) : null;
   }
 
   async delete(key: string): Promise<void> {
-    await prisma.$executeRawUnsafe(`DELETE FROM media_blobs WHERE storage_key = $1`, key);
+    await prisma.mediaBlob.deleteMany({ where: { storageKey: key } });
   }
 
   resolveAbsolutePath(key: string): string {
