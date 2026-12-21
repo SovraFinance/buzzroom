@@ -15,6 +15,7 @@
   --overlay: rgb(21 21 42 / 0.45);
   --nav-bg: rgb(248 246 239 / 0.82);
   --night: #15152a;
+  --tiktok: #00c2cb;
 }
 
 .dark {
@@ -27,6 +28,7 @@
   --overlay: rgb(17 17 29 / 0.55);
   --nav-bg: rgb(17 17 29 / 0.82);
   --night: #0b0b16;
+  --tiktok: #00c2cb;
 }
 
 @theme inline {
@@ -46,6 +48,7 @@
   --color-cobalt: #4263ff;
   --color-pink: #ff65b7;
   --color-cream: #f8f6ef;
+  --color-tiktok: var(--tiktok);
 
   /* legacy aliases mapped onto the v2 palette */
   --color-accent: #ff713d;

@@ -151,10 +151,10 @@ export const homepageConfigSchema = z.object({
   trendingArticleIds: z.array(z.string()).max(10).default([]),
   popularOverrideIds: z.array(z.string()).max(6).default([]),
   categorySlugs: z.array(z.string()).max(8).default([]),
-  microblogIds: z.array(z.string()).max(8).default([]),
-  quizIds: z.array(z.string()).max(4).default([]),
-  eventIds: z.array(z.string()).max(6).default([]),
-  videoIds: z.array(z.string()).max(8).default([]),
+  microblogIds: z.array(z.string()).max(12).default([]),
+  quizIds: z.array(z.string()).max(8).default([]),
+  eventIds: z.array(z.string()).max(10).default([]),
+  videoIds: z.array(z.string()).max(10).default([]),
   latestLimit: z.coerce.number().int().min(6).max(30).default(12),
 });
 
@@ -317,6 +317,21 @@ export const videoSchema = z.object({
   thumbnailMediaId: z.string().trim().optional().nullable(),
   categoryId: z.string().trim().optional().nullable(),
   isFeatured: z.boolean().default(false),
+});
+
+export const socialPostSchema = z.object({
+  platform: z.enum(["YOUTUBE", "TIKTOK", "INSTAGRAM"]),
+  title: z.string().trim().min(2, "Title is required").max(200),
+  creatorName: z.string().trim().min(1).max(120),
+  creatorHandle: z.string().trim().min(1).max(80),
+  profileUrl: z.string().trim().url("Enter a valid profile URL").max(400),
+  contentUrl: z.string().trim().url("Enter a valid content URL").max(500),
+  caption: z.string().trim().max(600).optional().nullable(),
+  contentType: z.enum(["VIDEO", "REEL", "CAROUSEL", "IMAGE"]),
+  durationLabel: z.string().trim().max(20).optional().nullable(),
+  categoryId: z.string().trim().optional().nullable(),
+  isFeatured: z.boolean().default(false),
+  displayOrder: z.coerce.number().int().min(0).max(999).default(0),
 });
 
 export const forgotPasswordSchema = z.object({

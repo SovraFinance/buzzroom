@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "tsx prisma/seed-media.ts",
+    "verify": "tsx scripts/verify-content.ts",
     "db:reset": "prisma migrate reset --force --skip-seed && npm run seed",
     "postinstall": "prisma generate",
     "test:e2e": "playwright test"

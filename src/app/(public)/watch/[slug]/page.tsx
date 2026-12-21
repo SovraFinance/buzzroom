@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { VideoCardView } from "@/components/public/video-card";
 import { getVideoBySlug, listVideos, type VideoCard } from "@/lib/queries";
-import { VideoCardView } from "../page";
 import { ShareButtons } from "@/components/public/share-buttons";
 import { formatDate } from "@/lib/utils";
 

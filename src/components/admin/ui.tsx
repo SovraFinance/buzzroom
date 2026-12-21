@@ -50,12 +50,14 @@ export function Field({
   label,
   error,
   hint,
+  errorHint,
   children,
   className,
 }: {
   label?: string;
   error?: string;
   hint?: string;
+  errorHint?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -68,6 +70,7 @@ export function Field({
       ) : hint ? (
         <span className="mt-1 block text-xs text-muted">{hint}</span>
       ) : null}
+      {errorHint && <span className="mt-1 block text-[11px] font-mono text-muted/80">{errorHint}</span>}
     </label>
   );
 }

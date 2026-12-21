@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { getEventBySlug, listEvents, type EventCard } from "@/lib/queries";
-import { EventCardView } from "../page";
+import { EventCardView } from "@/components/public/event-card";
 import { EVENT_KIND_META } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 

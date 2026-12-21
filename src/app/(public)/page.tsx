@@ -24,7 +24,9 @@ import { ScrollReveal, HeroReveal, FloatBlob } from "@/components/public/scroll-
 import { CultureClub, type CultureItem } from "@/components/public/culture-club";
 import { Feed, type FeedItem } from "@/components/public/feed";
 import { MicroblogCarousel, type MicroblogItem } from "@/components/public/microblog-carousel";
+import { SocialBuzzSection } from "@/components/public/social-section";
 import { type EventCard, type VideoCard, type QuizFull, type MicroblogCard } from "@/lib/queries";
+import type { SocialCardData } from "@/components/public/social-buzz";
 import { EVENT_KIND_META } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 
@@ -35,7 +37,7 @@ const INTERNET_TAGS = ["web-culture", "virality", "social-media"];
 
 export default async function HomePage() {
   const config = await getHomepageConfig();
-  const [heroData, ticker, microblogs, quizzes, events, videos] = await Promise.all([
+  const [heroData, ticker, microblogs, quizzes, events, videos, socialRows] = await Promise.all([
     getHeroArticles(config),
     getTrendingTickerItems(),
     listMicroblogs(8, config.microblogIds.length ? config.microblogIds : undefined).then((items) =>
@@ -44,7 +46,14 @@ export default async function HomePage() {
     listQuizzes(4),
     listEvents({ limit: 6, upcoming: true }),
     listVideos(8),
+    prisma.socialPost.findMany({
+      where: { status: "PUBLISHED", deletedAt: null },
+      orderBy: [{ platform: "asc" }, { isFeatured: "desc" }, { displayOrder: "asc" }],
+      take: 15,
+    }),
   ]);
+
+  const social = groupSocial(socialRows);
 
   const heroIds = [heroData.hero?.id, ...heroData.secondary.map((a) => a.id)].filter((x): x is string => Boolean(x));
 
@@ -229,6 +238,16 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ============================ THE FEED ============================ */}
+      <section className="bg-surface-2/60 py-16" aria-label="The feed">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHeading kicker="Fresh off the press" title="The Feed" href="/search" accent="#4263FF" />
+          <ScrollReveal>
+            <Feed initial={feedItems} perPage={config.latestLimit} />
+          </ScrollReveal>
+        </div>
+      </section>
+
       {/* ========================== CULTURE CLUB ========================== */}
       <section className="bg-surface-2/60 py-16" aria-label="Culture club">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -256,16 +275,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ============================ THE FEED ============================ */}
-      <section className="bg-surface-2/60 py-16" aria-label="The feed">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHeading kicker="Fresh off the press" title="The Feed" href="/search" accent="#4263FF" />
-          <ScrollReveal>
-            <Feed initial={feedItems} perPage={config.latestLimit} />
-          </ScrollReveal>
-        </div>
-      </section>
 
+
+      {/* ========================== SOCIAL BUZZ =========================== */}
+      <SocialBuzzSection data={social} />
       {/* ========================== QUICK READS =========================== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Quick reads">
         <SectionHeading kicker="Microblogs" title="Quick Reads" href="/microblog" accent="#D9FF57" />
@@ -492,4 +505,41 @@ export default async function HomePage() {
 function orderByIds<T extends { id: string }>(items: T[], ids: string[]): T[] {
   const map = new Map(items.map((x) => [x.id, x]));
   return ids.map((id) => map.get(id)).filter((x): x is T => Boolean(x));
+}
+
+interface SocialRowShape {
+  id: string;
+  platform: string;
+  title: string;
+  creatorName: string;
+  creatorHandle: string;
+  profileUrl: string;
+  contentUrl: string;
+  embedUrl: string | null;
+  thumbnailUrl: string | null;
+  caption: string | null;
+  contentType: string;
+  durationLabel: string | null;
+}
+
+function groupSocial(rows: SocialRowShape[]): { youtube: SocialCardData[]; tiktok: SocialCardData[]; instagram: SocialCardData[] } {
+  const map = (r: SocialRowShape): SocialCardData => ({
+    id: r.id,
+    platform: r.platform as SocialCardData["platform"],
+    title: r.title,
+    creatorName: r.creatorName,
+    creatorHandle: r.creatorHandle,
+    profileUrl: r.profileUrl,
+    contentUrl: r.contentUrl,
+    embedUrl: r.embedUrl,
+    thumbnailUrl: r.thumbnailUrl,
+    caption: r.caption,
+    contentType: r.contentType as SocialCardData["contentType"],
+    durationLabel: r.durationLabel,
+  });
+  return {
+    youtube: rows.filter((r) => r.platform === "YOUTUBE").map(map).slice(0, 5),
+    tiktok: rows.filter((r) => r.platform === "TIKTOK").map(map).slice(0, 5),
+    instagram: rows.filter((r) => r.platform === "INSTAGRAM").map(map).slice(0, 5),
+  };
 }

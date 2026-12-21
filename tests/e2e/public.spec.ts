@@ -8,13 +8,20 @@ test.describe("public website", () => {
     // hero + buzz now + culture club + feed + quick reads + playground + events + watch
     await expect(page.getByText("Buzz Now").first()).toBeVisible();
     await expect(page.getByText("Culture Club")).toBeVisible();
-    await expect(page.getByText("The Feed")).toBeVisible();
+    await expect(page.getByText("The Feed").first()).toBeVisible();
     await expect(page.getByText("Quick Reads").first()).toBeVisible();
     await expect(page.getByText("Playground", { exact: false }).first()).toBeVisible();
     await expect(page.getByText("What's On").first()).toBeVisible();
     await expect(page.getByText("Watch This").first()).toBeVisible();
     await expect(page.locator("#newsletter")).toBeVisible();
     await expect(page.getByText("Popular This Week").first()).toBeVisible();
+  });
+
+  test("homepage renders the Social Buzz section with all three platforms", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("YouTube — Watch Now")).toBeVisible();
+    await expect(page.getByText("TikTok — Viral Feed")).toBeVisible();
+    await expect(page.getByText("Instagram — Latest Drops")).toBeVisible();
   });
 
   test("category page shows heading, description and grid", async ({ page }) => {
@@ -25,7 +32,8 @@ test.describe("public website", () => {
 
   test("article page renders full editorial layout", async ({ page }) => {
     await page.goto("/");
-    await page.locator("article a[aria-label]").first().click();
+    // open a real article card (scope away from social cards which link offsite)
+    await page.locator("article a[href^='/article/']").first().click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#article-body")).toBeVisible();
@@ -73,13 +81,17 @@ test.describe("public website", () => {
     // start
     await page.getByRole("button", { name: /Start quiz/i }).click();
     await expect(page.getByText(/Question 1 \//i)).toBeVisible({ timeout: 10_000 });
-    // answer all questions (each selection auto-advances with a slide animation)
-    for (let i = 0; i < 15; i++) {
+    // answer all questions: wait for the question counter to advance before the next click
+    for (let i = 1; i <= 15; i++) {
       const answers = page.locator("div.grid.gap-3 > button");
-      if ((await answers.count()) === 0) break;
+      if (!(await answers.first().isVisible().catch(() => false))) break;
       await answers.first().click({ force: true });
-      await page.waitForTimeout(600);
-      if (await page.getByText(/Your vibe is|Your score/i).isVisible().catch(() => false)) break;
+      // wait until the next question or the result screen appears
+      try {
+        await expect(page.getByText(new RegExp(`Question ${i + 1} /`))).toBeVisible({ timeout: 8000 });
+      } catch {
+        break; // result screen reached
+      }
     }
     await expect(page.getByText(/Play again/i)).toBeVisible({ timeout: 20_000 });
   });
@@ -165,6 +177,8 @@ test.describe("public website", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Buzz Now" })).toBeVisible();
+    // let client components hydrate before opening the menu
+    await page.waitForTimeout(900);
     await page.getByLabel("Toggle menu").click();
     await expect(page.getByRole("navigation", { name: "Sections mobile" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Sections mobile" }).locator("a")).not.toHaveCount(0);

@@ -89,6 +89,8 @@ const CATEGORIES = [
   { name: "News", slug: "news", color: "#FF713D", order: 5, description: "Fast, verified reporting on the stories shaking the internet right now.", seoTitle: "News — breaking internet stories", seoDescription: "Fast, verified reporting on the stories shaking the internet right now." },
   { name: "Music", slug: "music", color: "#D9FF57", order: 6, description: "Drops, tours, scenes and the songs your feed can't stop playing.", seoTitle: "Music — drops, tours and scenes", seoDescription: "Drops, tours, scenes and the songs your feed can't stop playing." },
   { name: "Gaming", slug: "gaming", color: "#F2C94C", order: 7, description: "Esports, consoles, indie gems and the culture around the lobby.", seoTitle: "Gaming — esports, consoles and indie gems", seoDescription: "Esports, consoles, indie gems and the culture around the lobby." },
+  { name: "Business", slug: "business", color: "#00A0A8", order: 8, description: "The money moving through internet culture: creators, startups and platforms.", seoTitle: "Business — the creator economy, decoded", seoDescription: "The money moving through internet culture: creators, startups and platforms." },
+  { name: "Sports", slug: "sports", color: "#E5484D", order: 9, description: "Courts, pitches, tracks and the fandoms turning sport into spectacle.", seoTitle: "Sports — courts, pitches and fandoms", seoDescription: "Courts, pitches, tracks and the fandoms turning sport into internet-native spectacle." },
 ];
 
 const TAGS = [
@@ -105,6 +107,8 @@ const AUTHORS = [
   { name: "Marco Silva", email: "marco.silva@buzzroom.test", position: "Gaming & Sports Writer", avatar: "author-4.jpg", bio: "Marco grew up on courts and in esports arenas. He writes about the athletes and fandoms turning play into internet native spectacle." },
   { name: "Nico Bright", email: "nico.bright@buzzroom.test", position: "Staff Writer", avatar: "author-5.jpg", bio: "Nico writes about nightlife, streaming wars and whatever the algorithm coughs up next. Previously a meme archivist." },
   { name: "Priya Nair", email: "priya.nair@buzzroom.test", position: "Business Editor", avatar: "author-6.jpg", bio: "Priya tracks the money moving through the creator economy, startup land and the weird new financial products nobody asked for." },
+  { name: "Zoe Park", email: "zoe.park@buzzroom.test", position: "Senior Entertainment Writer", avatar: "author-2.jpg", bio: "Zoe covers the streaming wars, award seasons and the fandom moments that break the internet between midnight and 4 a.m." },
+  { name: "Ibrahim Diallo", email: "ibrahim.diallo@buzzroom.test", position: "Social Media Editor", avatar: "author-4.jpg", bio: "Ibrahim curates BUZZROOM's social feeds and reports on the platforms themselves. He has never once logged off voluntarily." },
 ];
 
 // ---------------------------------------------------------------------------
@@ -603,6 +607,9 @@ const ARTICLES: ArticleSeed[] = [
         "DIY C-41 kits are selling out monthly.",
         "A new generation is learning the scanners, not just the cameras.",
       ) +
+      h3("The lab of the future") +
+      p("Fictional labs are adapting with hybrid models: mail-in development with same-week scans, community darkroom memberships, and workshops where the retired masters teach the newcomers. The nine-week waiting list, lab owners note, is itself a form of marketing.") +
+      p("The most encouraging signal: half of the new customers are under 22, and they arrive with questions the industry hasn't heard in thirty years — about push processing, about halation, about why anyone would shoot at night on purpose.") +
       p("Fictional demonstration article — labs, figures and quotes are invented for this demo platform."),
     days: 19,
     views: 6400,
@@ -626,6 +633,9 @@ const ARTICLES: ArticleSeed[] = [
         "The bakery's weekend revenue tripled.",
         "The label's mailing list grew 5x, mostly locals.",
       ) +
+      h3("The playbook, repeated") +
+      p("Since the first drop, two more fictional neighborhood businesses ran crossovers — a record shop and a ramen bar — and both sold out with zero paid promotion. The formula is now a case study in fictional marketing schools: partner where you live, price it accessibly, and give people a reason to show up before the internet does.") +
+      p("The resale lesson is the important one: when buyers are also wearers, the product escapes the secondary market entirely. The bakery, for the record, still sells out of croissants every Saturday.") +
       p("Fictional demonstration article — brands and figures are invented for this demo platform."),
     days: 20,
     views: 5900,
@@ -649,6 +659,9 @@ const ARTICLES: ArticleSeed[] = [
         "The veto mechanic is the killer feature — negative space as curation.",
         "No feed. No autoplay. Music ends, conversation starts.",
       ) +
+      h3("The weekly democracy") +
+      p("Every Sunday, the fictional app hosts a veto round: each member can remove one song, with or without a reason. The removals are public. The debates are legendary. The playlist that survives is, by definition, one everyone can live with — a rare artifact in 2026.") +
+      p("Growth, the founders note, is entirely screenshots. The product spreads by being seen in group chats, which is also where it lives. There is no discover feed. There never will be.") +
       p("Fictional demonstration article — the app and figures are invented for this demo platform."),
     days: 21,
     views: 5200,
@@ -672,6 +685,9 @@ const ARTICLES: ArticleSeed[] = [
         "Drivers' breaks scheduled into the headway, not stolen from it.",
         "Bus and rail transfers timed to 90 seconds at five hubs.",
       ) +
+      h3("The riders' verdict") +
+      p("Fictional commuter surveys capture the shift in one word: calm. Riders plan arrivals to the minute instead of padding journeys with anxiety buffers. The agency's hotline calls dropped by a third — not because problems vanished, but because predictability killed the questions.") +
+      p("Transit nerds from four fictional cities have visited to copy the system. The agency's gift to them: the timetable template, free, with the note 'the clock is the infrastructure'.") +
       p("Fictional demonstration article — the city, agency and figures are invented for this demo platform."),
     days: 22,
     views: 4800,
@@ -719,6 +735,8 @@ const ARTICLES: ArticleSeed[] = [
         "Revenue is pooled and published — transparency keeps the peace.",
         "The youth league gets first refusal on finals weekends.",
       ) +
+      h3("One floor, two communities") +
+      p("The shared group chat resolved what committees couldn't: coaches post practice schedules, promoters post load-in times, and both flag conflicts before they happen. The pavilion's calendar is public. The setup crew is shared. The results — fewer double-bookings, faster turnover — are now studied by two fictional city councils.") +
       p("Fictional demonstration article — venues and figures are invented for this demo platform."),
     days: 24,
     views: 3600,
@@ -872,6 +890,757 @@ const ARTICLES: ArticleSeed[] = [
     days: 6,
     views: 11500,
   },
+  // ---- v3 expansion — filling the required category counts ----
+  {
+    title: "The Creator Pension: Influencers Are Finally Saving for Retirement",
+    subtitle: "Fictional fintechs are building retirement products for people whose income is a monthly vibe.",
+    excerpt: "When your salary is brand deals, saving for the future takes a new kind of app.",
+    categorySlug: "business",
+    authorIndex: 5,
+    tags: ["creator economy", "funding"],
+    image: "cover-savings.jpg",
+    imageCaption: "Fictional fintech photography — demo content.",
+    content:
+      h2("The income that doesn't save itself") +
+      p("For creators, income arrives like weather: brand deals, ad revenue, tips, all in bursts. Traditional retirement products assume a salary. A new wave of fictional fintech startups is building the missing layer — automatic stashing from every payout.") +
+      quote("Influencers are small business owners who forgot to hire an accountant.") +
+      h2("What the products look like") +
+      ul(
+        "Round-ups: every brand payment is skimmed by 5% before it reaches the wallet.",
+        "Sponsor escrow: deals are held until deliverables land, taxes pre-split.",
+        "Fee shields: agents' cuts are logged and receipted automatically.",
+      ) +
+      h3("Why now") +
+      p("The first creator generation is turning 35. Fictional surveys say 61% have no retirement plan and no idea how to start one. The fintechs do. The best product, according to early users, is the one that requires the fewest feelings about money.") +
+      p("Fictional demonstration article — companies, figures and quotes are invented for this demo platform."),
+    days: 1,
+    views: 9800,
+  },
+  {
+    title: "The Silent Majority of the Creator Economy Earn Less Than Rent",
+    subtitle: "A fictional census of 100,000 creators reveals the real income distribution.",
+    excerpt: "Everyone knows the top 1%. Here's what the other 99% actually earn.",
+    categorySlug: "business",
+    authorIndex: 5,
+    tags: ["creator economy"],
+    image: "cover-analytics.jpg",
+    imageCaption: "Fictional analytics photography — demo content.",
+    content:
+      h2("The middle is invisible") +
+      p("The creator economy is marketed by its winners. The fictional BUZZROOM census — run with a fictional analytics partner across 100,000 creators — tried to find the middle. It found a long, quiet tail: the median creator earns under local minimum wage.") +
+      quote("The middle class of the creator economy is a group chat with a spreadsheet.") +
+      h2("What the data shows") +
+      ul(
+        "Median monthly earnings: $380.",
+        "Creators earning a full-time living: 6%.",
+        "The strongest predictor of income? Not followers — consistency across two years.",
+      ) +
+      h3("The takeaway nobody wants") +
+      p("The realistic path isn't virality; it's an audience small enough to answer back and a product they actually need. The census's most encouraging stat: creators who engage in comments weekly earn 2.4x more than silent ones.") +
+      p("Fictional demonstration article — the census, figures and quotes are invented for this demo platform."),
+    days: 8,
+    views: 8100,
+  },
+  {
+    title: "Brands Are Hiring 'Chief Vibes Officers' and Nobody Is Sure What They Do",
+    subtitle: "A fictional job listing analysis of Gen Z marketing's weirdest title.",
+    excerpt: "The role exists. The job description is a mood board.",
+    categorySlug: "business",
+    authorIndex: 6,
+    tags: ["startups", "social media"],
+    image: "cover-meeting.jpg",
+    imageCaption: "Fictional workplace photography — demo content.",
+    content:
+      h2("The title that launched a thousand memes") +
+      p("Fictional job boards now list dozens of 'Chief Vibes Officer' roles. BUZZROOM analyzed 40 of them. The responsibilities vary wildly: running a TikTok account, vetoing bad fonts, approving mascot costumes, and — in one fictional case — 'being online in a way that seems accidental'.") +
+      quote("It's a community manager with permission to say 'no' to the CEO.") +
+      h2("What the role actually is") +
+      ul(
+        "Real responsibilities: social voice, cultural fit checks, crisis de-escalation.",
+        "Real reporting line: marketing, usually directly to the founder.",
+        "Real requirement: the ability to be funny under legal review.",
+      ) +
+      h3("Should you want the job?") +
+      p("The fictional hires BUZZROOM interviewed are optimistic and exhausted. One put it best: 'I translate the internet for the boardroom and the boardroom for the internet. Only one of them pays me in respect.'") +
+      p("Fictional demonstration article — companies, listings and quotes are invented for this demo platform."),
+    days: 12,
+    views: 7300,
+  },
+  {
+    title: "The Second-Hand Market for Digital Goods Is a Real Economy Now",
+    subtitle: "Selling usernames, og accounts, game skins and expired usernames — a fictional market report.",
+    excerpt: "Intangibles, sold with escrow and receipts.",
+    categorySlug: "business",
+    authorIndex: 5,
+    tags: ["gaming", "web culture", "funding"],
+    image: "cover-matrix.jpg",
+    imageCaption: "Fictional digital-market photography — demo content.",
+    content:
+      h2("Objects that don't exist, sold for real money") +
+      p("Fictional marketplaces now escrow the sale of things that never physically existed: rare game skins, short usernames, OG social handles, and — the most contested asset class — the memory of a fandom. The fictional market's annual volume crossed a billion dollars.") +
+      quote("A username from 2011 is a piece of digital history, and history is expensive.") +
+      h2("What trades hands") +
+      ul(
+        "OG handles: short or word-like usernames, priced like vanity plates.",
+        "Game assets: skins and items with documented provenance.",
+        "Domains of defunct fan sites — nostalgia at domain-registrar prices.",
+      ) +
+      h3("The rules") +
+      p("Every fictional platform in this report requires escrow, receipts and dispute windows. The wild-west era of 'just trust me' is ending, mostly because the victims got organized.") +
+      p("Fictional demonstration article — marketplaces, figures and quotes are invented for this demo platform."),
+    days: 16,
+    views: 6600,
+  },
+  {
+    title: "Interns Are Running Brand Accounts — And Doing It Better",
+    subtitle: "The fictional case for handing the keys to the youngest person in the room.",
+    excerpt: "The room knew. The interns always knew. (A fictional report.)",
+    categorySlug: "business",
+    authorIndex: 6,
+    tags: ["social media", "startups"],
+    image: "cover-office.jpg",
+    imageCaption: "Fictional workplace photography — demo content.",
+    content:
+      h2("The intern knew the meme was dead") +
+      p("In the fictionalBUZZROOM audit of brand accounts, the funniest posts of the year came from accounts run by people under 23. The pattern is so consistent that agencies now promise 'intern-led voice' as a deliverable.") +
+      quote("A brand account is an improv stage. Interns have been rehearsing their whole lives.") +
+      h2("Why it works") +
+      ul(
+        "They know the formats three weeks before the trend reports do.",
+        "They haven't been in a meeting where the joke got approved to death.",
+        "They know when NOT to post — the rarest skill of all.",
+      ) +
+      h3("The safety net") +
+      p("The best fictional setups pair interns with a senior 'voice editor' who handles legal, not jokes. The rule: the intern picks what to say; the senior picks when it can be said.") +
+      p("Fictional demonstration article — brands, audits and quotes are invented for this demo platform."),
+    days: 20,
+    views: 5900,
+  },
+  {
+    title: "The Rise of the 90-Minute Football Documentary",
+    subtitle: "Clubs are releasing prestige documentaries like they're albums. A fictional analysis.",
+    excerpt: "Training grounds are the new red carpets.",
+    categorySlug: "sports",
+    authorIndex: 3,
+    tags: ["movies", "fandom"],
+    image: "cover-stadium.jpg",
+    imageCaption: "Fictional stadium photography — demo content.",
+    content:
+      h2("Football, but prestige TV") +
+      p("Fictional clubs now release behind-the-scenes documentaries with the polish of a prestige drama: scored, color-graded, drip-fed weekly. The format turns squad depth charts into character arcs.") +
+      quote("Fans used to watch 90 minutes. Now they watch 90 minutes ABOUT the 90 minutes.") +
+      h2("Why clubs invest") +
+      ul(
+        "Casual fans convert to superfans at 3x the rate after a docuseries.",
+        "Transfer windows become season finales.",
+        "Players become characters — and characters sell shirts.",
+      ) +
+      h3("The risk") +
+      p("The dressing room. Fictional club media officers describe the compromise as 'access with a veto'. The stories that make the final cut are the ones the captain would tell at dinner.") +
+      p("Fictional demonstration article — clubs, shows and figures are invented for this demo platform."),
+    days: 2,
+    views: 13400,
+  },
+  {
+    title: "The Marathon Fork: Why Runners Are Racing Twice in One Day",
+    subtitle: "The fictional endurance trend that sounds like a typo and feels like a religion.",
+    excerpt: "Morning half, evening half. The internet calls it 'double dip day'.",
+    categorySlug: "sports",
+    authorIndex: 3,
+    tags: ["marathon", "wellness"],
+    image: "cover-track.jpg",
+    imageCaption: "Fictional track photography — demo content.",
+    content:
+      h2("Two races, one medal, zero regrets") +
+      p("The fictional running world's newest flex isn't a faster time — it's TWO races in one day. Morning 10K, evening half marathon, one very confused fitness tracker. Run clubs host 'double dip days' with aid stations that serve both gels and dumplings.") +
+      quote("People asked why. The internet answered: because it's there, twice.") +
+      h2("The format, itemized") +
+      ul(
+        "Morning race: fast, flat, 'for the splits'.",
+        "Evening race: 'for the plot', usually themed, always hungry.",
+        "The medal: a two-part puzzle. Collectors are unwell about it.",
+      ) +
+      h3("Is it healthy?") +
+      p("Fictional sports doctors are split, which is fitting. Their consensus: fine for trained runners, catastrophic as a personality. The trend's most honest participant wore a shirt that said 'I did this for the photo'.") +
+      p("Fictional demonstration article — races, figures and quotes are invented for this demo platform."),
+    days: 9,
+    views: 10200,
+  },
+  {
+    title: "Esports Bootcamps Are Recruiting From Universities Now",
+    subtitle: "Fictional varsity programs are feeding professional rosters — with actual curricula.",
+    excerpt: "The esports scholarship pipeline, explained.",
+    categorySlug: "sports",
+    authorIndex: 3,
+    tags: ["esports", "gaming"],
+    image: "cover-gaming.jpg",
+    imageCaption: "Fictional esports training photography — demo content.",
+    content:
+      h2("Homework, then ranked") +
+      p("Fictional universities now run esports bootcamps with real coaching staff, film rooms and — the surprisingly normal part — mandatory sleep schedules. Professional fictional rosters scout directly from the programs.") +
+      quote("We don't recruit aim. We recruit attitude, then teach the aim.") +
+      h2("Inside the program") +
+      ul(
+        "Scrims four nights a week, VOD review every morning.",
+        "Sports psychologists on staff — burnout is the real final boss.",
+        "Academic requirements are non-negotiable: pros need careers after the career.",
+      ) +
+      h3("The pipeline results") +
+      p("Of the fictional graduating class, eleven players signed pro or academy contracts. The rest stayed in the industry as coaches and analysts — the quiet middle the traditional sports world took decades to build.") +
+      p("Fictional demonstration article — universities, programs and figures are invented for this demo platform."),
+    days: 13,
+    views: 8800,
+  },
+  {
+    title: "The Sports Card Boom Isn't Nostalgia — It's Finance in a Jersey",
+    subtitle: "A fictional look at the trading-card market's second act.",
+    excerpt: "Grading slabs, live breaks and the new collectibles economy.",
+    categorySlug: "sports",
+    authorIndex: 3,
+    tags: ["pop culture", "funding"],
+    image: "cover-sneakers.jpg",
+    imageCaption: "Fictional collectibles photography — demo content.",
+    content:
+      h2("Cardboard with a balance sheet") +
+      p("The fictional sports card market cooled from its 2021 peak and came back structured: grading slabs, fractional ownership, live 'breaks' where collectors buy spots on a sealed box like raffle tickets. It's less nostalgia, more asset class.") +
+      quote("Your dad collected memories. You collect amortized cardboard.") +
+      h2("The new mechanics") +
+      ul(
+        "Live breaks: community-owned boxes, opened on stream, cards split by slot.",
+        "Grading arbitrage: raw cards bought at shows, graded, resold at premiums.",
+        "Team-first collectors: fandom drives the price floor, not speculation.",
+      ) +
+      h3("Who's winning") +
+      p("Fictional shop owners report the healthiest year since the boom: fewer flippers, more fans. The cards that hold value, they say, are the ones tied to moments people actually watched.") +
+      p("Fictional demonstration article — markets, figures and quotes are invented for this demo platform."),
+    days: 17,
+    views: 7400,
+  },
+  {
+    title: "The 2 a.m. Gym Boom: Why Fitness Went Nocturnal",
+    subtitle: "24-hour fictional gyms report a quiet, weirdly spiritual midnight crowd.",
+    excerpt: "The loneliest hour is now the busiest.",
+    categorySlug: "sports",
+    authorIndex: 3,
+    tags: ["wellness", "nightlife"],
+    image: "cover-gym.jpg",
+    imageCaption: "Fictional gym photography — demo content.",
+    content:
+      h2("The 2 a.m. set") +
+      p("Fictional 24-hour gyms report a new demographic: the 2 a.m. crowd. Not bodybuilders — nurses, bartenders, streamers and people whose group chats never sleep. The vibe, members say, is closer to a library than a locker room.") +
+      quote("At 2 a.m. nobody judges anyone. We're all just there instead of doom-scrolling.") +
+      h2("Why nights work") +
+      ul(
+        "No queues for equipment — the whole floor is yours.",
+        "The playlist is personal: headphones in, world off.",
+        "Sleep experts are horrified. Members report the best sleep of their lives.",
+      ) +
+      h3("The business of quiet") +
+      p("Fictional gym chains are adding night staffing and 'silent hours' — no drop sets, no grunting, phones on the rack. The membership tier sells out in cities where the internet never closes.") +
+      p("Fictional demonstration article — gyms, figures and quotes are invented for this demo platform."),
+    days: 21,
+    views: 6300,
+  },
+  {
+    title: "The Group Chat Is the New Neighborhood Watch",
+    subtitle: "Fictional cities are discovering that hyperlocal safety starts with a pinned message.",
+    excerpt: "Ten blocks, one chat, zero drama (mostly).",
+    categorySlug: "news",
+    authorIndex: 0,
+    tags: ["social media", "web culture"],
+    image: "cover-nightcity.jpg",
+    imageCaption: "Fictional city photography — demo content.",
+    content:
+      h2("Safety at the speed of typing") +
+      p("Fictional city councils noticed something: the fastest 'reports' no longer come through hotlines — they come from block-level group chats. Packages, power cuts, a raccoon with an attitude. The chats are unofficial, wildly active and, according to fictional police liaisons, genuinely useful.") +
+      quote("The dispatch line rings in an emergency. The group chat knows everything else.") +
+      h2("What makes them work") +
+      ul(
+        "Small scope: one street or one building, not one suburb.",
+        "Named admins and a 'no politics' rule that actually holds.",
+        "A weekly pinned summary — the 'block bulletin'.",
+      ) +
+      h3("The next step") +
+      p("Three fictional cities launched official chat liaisons — staff who read the block bulletins and route real issues to the right department. Response times, per the pilot data, dropped 30%.") +
+      p("Fictional demonstration article — cities, figures and quotes are invented for this demo platform."),
+    days: 3,
+    views: 11800,
+  },
+  {
+    title: "The Library Renaissance Is Being Livestreamed",
+    subtitle: "Fictional libraries report record Gen Z visits — for rooms, not just books.",
+    excerpt: "Free wifi, free warmth, no algorithm.",
+    categorySlug: "news",
+    authorIndex: 0,
+    tags: ["web culture", "interiors"],
+    image: "cover-interior.jpg",
+    imageCaption: "Fictional library photography — demo content.",
+    content:
+      h2("The third place strikes back") +
+      p("Fictional libraries report their youngest attendance in decades. The draw isn't a specific book — it's the offer no app can match: a warm, quiet, free room with fast wifi and no engagement metrics.") +
+      quote("The library is the last place online where nothing is trying to be picked.") +
+      h2("What changed") +
+      ul(
+        "'Silent study' reservations — bookable like coworking desks.",
+        "Creator studios: free green rooms and podcast booths in six fictional branches.",
+        "Book clubs with waiting lists — the algorithm-proof book rec.",
+      ) +
+      h3("The funding case") +
+      p("Cities that invested saw fictional foot traffic rise 45% in two years. The librarians' ask is simple: treat us like the community infrastructure we are, because the internet can't be a room.") +
+      p("Fictional demonstration article — libraries, figures and quotes are invented for this demo platform."),
+    days: 11,
+    views: 9600,
+  },
+  {
+    title: "The Four-Day Week Arrived in Newsrooms (And Survived)",
+    subtitle: "A fictional year of four-day publishing, reviewed honestly.",
+    excerpt: "Fewer days, same news cycle. Here's what broke and what didn't.",
+    categorySlug: "news",
+    authorIndex: 0,
+    tags: ["startups"],
+    image: "cover-womanwork.jpg",
+    imageCaption: "Fictional newsroom photography — demo content.",
+    content:
+      h2("The experiment, one year later") +
+      p("Three fictional digital newsrooms ran four-day publishing weeks for a full year. The verdict: sustainable, with one hard rule — the internet does not take Fridays off, so neither do the scheduled posts.") +
+      quote("We didn't publish less. We published less badly.") +
+      h2("What broke") +
+      ul(
+        "Friday breaking news — solved with a rolling weekend desk.",
+        "The myth of the 9 a.m. all-hands — replaced by one written brief.",
+        "'Urgent' meetings — down 80%, and nobody filed a complaint.",
+      ) +
+      h3("What improved") +
+      p("Scoops: up (longer shifts, deeper reporting). Retention: up 25%. The fictional editors' summary: 'the news didn't slow down — the chaos did.'") +
+      p("Fictional demonstration article — newsrooms, figures and quotes are invented for this demo platform."),
+    days: 14,
+    views: 8900,
+  },
+  {
+    title: "The Water Sommeliers Are Coming to Your Favorite Restaurant",
+    subtitle: "Fictional tasting menus now pair water courses. Genuinely, a report.",
+    excerpt: "Sparkling with oysters, still with steak, glacial for dessert.",
+    categorySlug: "lifestyle",
+    authorIndex: 4,
+    tags: ["food"],
+    image: "cover-cafe.jpg",
+    imageCaption: "Fictional restaurant photography — demo content.",
+    content:
+      h2("Water, but with a menu") +
+      p("Fictional restaurants are hiring water sommeliers. Before you laugh: the pairings work. Sparkling cuts through fried food; still spring water flatters delicate fish; mineral-heavy pours stand up to red meat the way a bold wine would.") +
+      quote("Wine gets complicated because of alcohol. Water gets complicated because of the earth.") +
+      h2("The tasting card") +
+      ul(
+        "Course 1: glacial melt-style water, served at 8°C — 'the amuse-bouche'.",
+        "Course 3: still spring, low mineral — 'the refresher'.",
+        "Course 5: high-mineral sparkling — 'the steak's best friend'.",
+      ) +
+      h3("The skeptic test") +
+      p("BUZZROOM's fictional tasting panel — skeptics included — correctly identified pairings blind, 6 out of 9 times. The trend is pretentious. The trend is also delicious. Both can be true.") +
+      p("Fictional demonstration article — restaurants, menus and figures are invented for this demo platform."),
+    days: 4,
+    views: 10700,
+  },
+  {
+    title: "The Silent Walking Club Has 4,000 Members and No Group Chat",
+    subtitle: "Fictional city walkers meet, walk in total silence, and leave.",
+    excerpt: "The anti-run-club: no pace groups, no chat, no photos.",
+    categorySlug: "lifestyle",
+    authorIndex: 4,
+    tags: ["wellness", "nightlife"],
+    image: "cover-running.jpg",
+    imageCaption: "Fictional walking photography — demo content.",
+    content:
+      h2("Walking, but make it nothing") +
+      p("The fictional Silent Walking Club meets at 6 p.m. sharp, walks for exactly one hour in complete silence, and disperses without a word. Founded by a burned-out community manager, it's the fastest-growing wellness trend in three fictional cities.") +
+      quote("I spent all day performing online. The walk is the one hour I don't.") +
+      h2("The rules (all three)") +
+      ul(
+        "Silence for the whole hour.",
+        "No photos — the memory is the content.",
+        "If you must sneeze, you must leave.",
+      ) +
+      h3("Why it spread") +
+      p("Members describe it as 'a group chat without the group chat' — presence without performance. The club's only marketing is a hand-drawn poster. Fictional attendance doubled after someone posted ABOUT the no-posting rule, which the founder calls 'the final irony'.") +
+      p("Fictional demonstration article — clubs, figures and quotes are invented for this demo platform."),
+    days: 10,
+    views: 9200,
+  },
+  {
+    title: "The Cookware Carousel: Why Every Feed Is Selling Pans Now",
+    subtitle: "Fictional consumer analysts on the kitchen-content boom.",
+    excerpt: "Restock videos, pan reveals, and the $90 egg pan.",
+    categorySlug: "lifestyle",
+    authorIndex: 6,
+    tags: ["food", "interiors"],
+    image: "cover-cafe.jpg",
+    imageCaption: "Fictional kitchen photography — demo content.",
+    content:
+      h2("The pan is the new sneaker") +
+      p("Fictional consumer feeds are dominated by cookware: restock videos, 'what's in my kitchen' tours, and a $90 egg pan that sold out for four fictional months. The kitchen is the new flex — visible in every home-video format since 2020.") +
+      quote("Nobody sees your car on camera. Everyone sees your pan.") +
+      h2("What the feed loves") +
+      ul(
+        "Restock ASMR: the unboxing of staples, a genre unto itself.",
+        "The 'dinner from what we had' format — relatability with a crisp sear.",
+        "Pan lore: which fictional chef uses which carbon steel, argued like sneakers.",
+      ) +
+      h3("The honesty clause") +
+      p("Fictional reviewers call out the economics: a $90 egg pan cooks eggs exactly like a $20 pan if you preheat properly. The audience knows. They buy the $90 pan anyway, for the feed.") +
+      p("Fictional demonstration article — brands, figures and quotes are invented for this demo platform."),
+    days: 15,
+    views: 7700,
+  },
+  {
+    title: "The Robotaxi Map Is Quietly Expanding to Second-Tier Cities",
+    subtitle: "A fictional mobility report from the smaller cities that got the cars first.",
+    excerpt: "The big metros waitlisted. The suburbs just… started riding.",
+    categorySlug: "tech",
+    authorIndex: 1,
+    tags: ["AI", "web culture"],
+    image: "cover-city.jpg",
+    imageCaption: "Fictional robotaxi photography — demo content.",
+    content:
+      h2("The quiet rollout") +
+      p("While fictional megacities argued over permits, three second-tier cities just… started riding. Robotaxis, fully driverless, on mapped routes to the mall, the stadium and the hospital. Ridership, per fictional operator data: 90,000 rides a month, with a 4.8 rating.") +
+      quote("The cities that waited for consensus are still waiting. The ones that wrote rules are riding.") +
+      h2("What riders say") +
+      ul(
+        "The car is slow on purpose — 'it drives like my most careful aunt'.",
+        "Late-night safety is the killer use case, not commuting.",
+        "Every rider films the empty driver's seat. Every single one.",
+      ) +
+      h3("What's next") +
+      p("The fictional operators' roadmap: overnight service for shift workers, hospital routes, and — the biggest unlock — paratransit partnerships that give independence back to riders who can't drive.") +
+      p("Fictional demonstration article — operators, cities and figures are invented for this demo platform."),
+    days: 5,
+    views: 11200,
+  },
+  {
+    title: "The Password Manager Era Is Ending (Because Passkeys Won)",
+    subtitle: "A fictional UX report on the death of the password, year three.",
+    excerpt: "No passwords, no resets, no sticky notes. Just your face.",
+    categorySlug: "tech",
+    authorIndex: 1,
+    tags: ["privacy", "AI"],
+    image: "cover-circuit.jpg",
+    imageCaption: "Fictional security photography — demo content.",
+    content:
+      h2("The year of living passkey-ly") +
+      p("Fictional login data shows passkeys crossed 60% adoption among major consumer apps. The password — 60 years old, famously forgotten, catastrophically reused — is finally entering retirement.") +
+      quote("The best password is the one that doesn't exist. The second best is 'correct horse battery staple'. You can do better.") +
+      h2("What changed") +
+      ul(
+        "Browser sync made passkeys portable across devices.",
+        "Recovery flows got humane: a backup passkey, printed like a birth certificate.",
+        "IT departments stopped enforcing 90-day rotations — the forgotten rule that created the sticky notes.",
+      ) +
+      h3("The last holdouts") +
+      p("Banking. Fictional security officers cite compliance older than the smartphone. The prediction from fictional analysts: the last password will die in a compliance meeting, quietly, of natural causes.") +
+      p("Fictional demonstration article — tools, data and quotes are invented for this demo platform."),
+    days: 18,
+    views: 10400,
+  },
+  {
+    title: "The DM Is the New Inbox: Why Every App Became Messaging",
+    subtitle: "A fictional platform report on the 'everything is DMs' economy.",
+    excerpt: "Shopping in DMs, support in DMs, invoicing in DMs.",
+    categorySlug: "tech",
+    authorIndex: 7,
+    tags: ["social media", "startups"],
+    image: "micro-phone.jpg",
+    imageCaption: "Fictional messaging photography — demo content.",
+    content:
+      h2("Conversations are the new checkout") +
+      p("Fictional commerce data shows half of small-business sales now close inside DMs. The inbox replaced the website: product questions in DMs, negotiation in DMs, the invoice — yes — in DMs.") +
+      quote("The website is a brochure. The DM is the store.") +
+      h2("What the platforms changed") +
+      ul(
+        "In-chat payments: approved in three fictional markets first.",
+        "Saved replies for sellers — the inbox with templates.",
+        "Business folders: one inbox, three personas (sales, support, spam).",
+      ) +
+      h3("The catch") +
+      p("Fictional sellers report the platform tax: one algorithm change and the storefront closes. The smart ones keep a 'dm-to-email' bridge — the digital equivalent of getting a customer's phone number.") +
+      p("Fictional demonstration article — platforms, figures and quotes are invented for this demo platform."),
+    days: 19,
+    views: 9500,
+  },
+  {
+    title: "The Sleep Tech Backlash Is Led by Sleep Scientists",
+    subtitle: "Fictional researchers explain why your ring is making your sleep worse.",
+    excerpt: "Orthosomnia: when tracking your sleep ruins your sleep.",
+    categorySlug: "lifestyle",
+    authorIndex: 4,
+    tags: ["wellness", "AI"],
+    image: "cover-apartment.jpg",
+    imageCaption: "Fictional bedroom photography — demo content.",
+    content:
+      h2("The score is the problem") +
+      p("Fictional sleep researchers have a name for it: orthosomnia — anxiety about sleep data that ruins actual sleep. Their finding: patients who stop tracking sleep scores report sleeping better within weeks.") +
+      quote("Your body has run sleep for 200,000 years. Last night it didn't need your review.") +
+      h2("What the scientists recommend") +
+      ul(
+        "Track habits, not scores: caffeine, light, wake time.",
+        "One week of data per quarter — enough to spot patterns, not enough to obsess.",
+        "If the ring makes you sleep worse, the ring is the bug.",
+      ) +
+      h3("The industry responds") +
+      p("Fictional wearable makers are adding 'score-free' modes and bedtime meditations with zero numbers. The best feature, per early users: a sunrise alarm that doesn't tell you how you slept. It just ends the night.") +
+      p("Fictional demonstration article — researchers, figures and quotes are invented for this demo platform."),
+    days: 6,
+    views: 10100,
+  },
+  {
+    title: "The Concert Ticket Office Goes Digital-Only (And Scalpers Hate It)",
+    subtitle: "Fictional venues bind tickets to faces. The resale market is not amused.",
+    excerpt: "Your face is the ticket. The bots are unemployed.",
+    categorySlug: "entertainment",
+    authorIndex: 6,
+    tags: ["music", "nightlife"],
+    image: "event-arena.jpg",
+    imageCaption: "Fictional venue photography — demo content.",
+    content:
+      h2("The face is the ticket") +
+      p("Fictional arenas switched to face-bound digital tickets: no printouts, no transfers, no bots. Entry takes four seconds per person, according to venue data. Scalpers, for the first time in a generation, are listing 'vibes'.") +
+      quote("We didn't beat the scalpers with law. We beat them with a camera.") +
+      h2("How it works") +
+      ul(
+        "Opt-in face enrollment at purchase — deleted 48 hours after the show.",
+        "Name changes allowed once, for the friend you actually want to bring.",
+        "Resale at face value only, inside the official app.",
+      ) +
+      h3("The trade-offs, honestly") +
+      p("Privacy advocates want the deletion audited, and they should. The fictional venues that publish third-party deletion reports sell out first. Trust, it turns out, is a feature.") +
+      p("Fictional demonstration article — venues, figures and quotes are invented for this demo platform."),
+    days: 7,
+    views: 12300,
+  },
+  {
+    title: "The Movie Theater Snack Bar Became a Chef's Table",
+    subtitle: "Fictional cinemas hired real kitchens. The popcorn isn't going anywhere.",
+    excerpt: "Dinner and a movie, minus the dinner reservation.",
+    categorySlug: "entertainment",
+    authorIndex: 6,
+    tags: ["movies", "food"],
+    image: "cover-popcorn.jpg",
+    imageCaption: "Fictional cinema-snack photography — demo content.",
+    content:
+      h2("The pre-show menu") +
+      p("Fictional cinemas partnered with local chefs for pre-show menus: order at your seat, served before trailers. The classic popcorn stays — with truffle salt as an optional, controversial upgrade.") +
+      quote("We're not competing with restaurants. We're competing with the drive-through you were going to hit after.") +
+      h2("What's on the tray") +
+      ul(
+        "The 20-minute menu: small plates timed to the runtime.",
+        "Local chef residencies — a different kitchen every month.",
+        "The popcorn remains sacred. The truffle salt remains divisive.",
+      ) +
+      h3("Does it pay?") +
+      p("Fictional operators report food revenue up 60% and, surprisingly, ticket sales up too — dinner-and-a-movie in one seat kills two scrolls with one trip. The evening out is back.") +
+      p("Fictional demonstration article — cinemas, menus and figures are invented for this demo platform."),
+    days: 12,
+    views: 8600,
+  },
+  {
+    title: "The Standing-Ovement: Why Audiences Stand Up First Now",
+    subtitle: "A fictional theater etiquette report on the standing ovation inflation.",
+    excerpt: "Standing ovations used to mean something. Now they mean the show ended.",
+    categorySlug: "culture",
+    authorIndex: 6,
+    tags: ["pop culture", "fandom"],
+    image: "cover-cinema.jpg",
+    imageCaption: "Fictional theater photography — demo content.",
+    content:
+      h2("Ovation inflation") +
+      p("Fictional theater reporters document a phenomenon: standing ovations now start before the final bow, sometimes mid-scene. Critics call it 'ovation inflation'. The audience calls it 'being part of it'.") +
+      quote("The standing ovation used to be earned. Now it's expected, like an exit.") +
+      h2("The theories") +
+      ul(
+        "Camera culture: the moment exists to be recorded, and standing reads better.",
+        "Group chat pressure: 'were you at THE ovation?'",
+        "Sincerity inflation: harder to express, so we express more.",
+      ) +
+      h3("The counter-movement") +
+      p("Fictional performers are asking audiences to stay seated until the curtain call. The strongest ovation, one director argued, 'is the silence after the last line — if you can hold it'.") +
+      p("Fictional demonstration article — productions, figures and quotes are invented for this demo platform."),
+    days: 13,
+    views: 6900,
+  },
+  {
+    title: "The Zine Comeback Is Analog, Angry and Free",
+    subtitle: "Fictional print zines are back — photocopied, stapled, distributed by hand.",
+    excerpt: "No algorithm, no metrics, no mercy.",
+    categorySlug: "culture",
+    authorIndex: 2,
+    tags: ["web culture", "pop culture"],
+    image: "micro-arcade.jpg",
+    imageCaption: "Fictional zine photography — demo content.",
+    content:
+      h2("Print is a format, not a funeral") +
+      p("Fictional zine fairs report record tables: photocopied rants, hand-stapled comics, mixtape reviews with typos worn as medals. The distribution model is beautifully dumb: left stacks in cafes, handed out at shows, traded by mail.") +
+      quote("A zine can't be cancelled. It can be photocopied.") +
+      h2("Why now") +
+      ul(
+        "Every online post is a performance metric. A zine has no analytics, so it can be honest.",
+        "Print runs of 50 create scarcity — the collector culture knows scarcity.",
+        "The photocopier is the cheapest printing press ever invented.",
+      ) +
+      h3("The economics") +
+      p("Fictional zinesters break even on page six. The point was never profit — it's having written something that can be left in a cafe for a stranger. The stranger is the point.") +
+      p("Fictional demonstration article — zines, fairs and quotes are invented for this demo platform."),
+    days: 22,
+    views: 5800,
+  },
+  {
+    title: "The Public Pool Got a Facelift and a Waiting List",
+    subtitle: "Fictional cities rediscovered the cheapest happiness infrastructure there is.",
+    excerpt: "Chlorine, concrete and a season pass that costs less than two coffees.",
+    categorySlug: "news",
+    authorIndex: 0,
+    tags: ["interiors", "wellness"],
+    image: "cover-court.jpg",
+    imageCaption: "Fictional pool photography — demo content.",
+    content:
+      h2("The cheapest happiness per square meter") +
+      p("Fictional parks departments renovated their public pools and something unexpected happened: waiting lists. Not for lap lanes — for the communal everything: swim clubs for seniors, teen nights, aqua-yoga that books out in minutes.") +
+      quote("A public pool is a stadium where everyone has a good time.") +
+      h2("What the renovation included") +
+      ul(
+        "Free swim lessons for every second-grader — the enrollment pipeline nobody expected.",
+        "Night swimming with underwater lights, the most-photographed municipal amenity of the summer.",
+        "Concessions run by the swim team as a fundraiser.",
+      ) +
+      h3("The lesson for cities") +
+      p("The fictional renovation cost less than one highway on-ramp. Attendance tripled. The pool, one council member admitted, 'turned out to be a civic building'.") +
+      p("Fictional demonstration article — cities, pools and figures are invented for this demo platform."),
+    days: 2,
+    views: 9100,
+  },
+  {
+    title: "The Award Season Came for Streaming Exclusives — And Lost",
+    subtitle: "Fictional award voters still prefer theatrical releases. The data is blunt.",
+    excerpt: "The trophy, it turns out, has a favorite screen size.",
+    categorySlug: "entertainment",
+    authorIndex: 6,
+    tags: ["movies", "streaming"],
+    image: "cover-cinema.jpg",
+    imageCaption: "Fictional award-season photography — demo content.",
+    content:
+      h2("The screen size effect") +
+      p("Fictional award analysts tracked five years of nominations: streaming-first films underperform theatrical releases in the major categories by a consistent margin, even when critics rank them equally. Voters, it seems, associate bigness with quality.") +
+      quote("A great film on a phone is a great film. But the ballot remembers the premiere.") +
+      h2("What studios learned") +
+      ul(
+        "The theatrical window is an awards strategy, not just a revenue strategy.",
+        "Day-and-date releases cost awards credibility — the 'small screen' stigma is real.",
+        "The winning hybrid: 45 days exclusive, then streaming, then awards.",
+      ) +
+      h3("The counter-case") +
+      p("Two fictional streaming originals won big this year — both had limited theatrical runs first. The lesson is now printed in every fictional distribution memo: if you want the trophy, buy the screen.") +
+      p("Fictional demonstration article — studios, awards and figures are invented for this demo platform."),
+    days: 5,
+    views: 8700,
+  },
+  {
+    title: "The Karaoke Renaissance Is Powered by Scoring Apps",
+    subtitle: "Fictional karaoke nights got competitive. The apps have leaderboards now.",
+    excerpt: "Pitch accuracy is the new high score.",
+    categorySlug: "entertainment",
+    authorIndex: 4,
+    tags: ["music", "nightlife"],
+    image: "micro-stage.jpg",
+    imageCaption: "Fictional karaoke photography — demo content.",
+    content:
+      h2("The leaderboard changes everything") +
+      p("Fictional karaoke bars adopted scoring apps and the room transformed. Casual singing became ranked singing. Regulars have stats. There are leagues. One bar's leaderboard is updated like a sports table, complete with a relegation zone.") +
+      quote("Scoring made karaoke a sport. Some nights it's played like one.") +
+      h2("The new etiquette") +
+      ul(
+        "Song choice is strategy: crowd-pleasers score high, risk is rewarded.",
+        "Duets score as one entry — choose your partner like a teammate.",
+        "The 'friendship pass' lets you skip a bad score once per month.",
+      ) +
+      h3("Does it ruin the fun?") +
+      p("Fictional bar owners say the opposite: scoring gave nervous singers a framework, and the numbers created inside jokes that keep rooms full. The best score of the fictional season? 97.8 — on a song chosen specifically because it is unsingable.") +
+      p("Fictional demonstration article — bars, apps and figures are invented for this demo platform."),
+    days: 8,
+    views: 8200,
+  },
+  {
+    title: "The Keyboard Is the New Fashion Item",
+    subtitle: "Custom mechanical keyboards became a personality trait. A fictional style report.",
+    excerpt: "Sound profile is the new colorway.",
+    categorySlug: "tech",
+    authorIndex: 1,
+    tags: ["gaming", "web culture"],
+    image: "cover-code.jpg",
+    imageCaption: "Fictional keyboard photography — demo content.",
+    content:
+      h2("Clack is a dialect") +
+      p("Fictional style writers have officially added keyboards to the personal-style canon: the case, the keycaps, the switches and — above all — the sound. Videos that are just typing sounds earn millions of plays. It's fashion you can hear.") +
+      quote("You can tell a person by their keyboard the way you used to tell them by their sneakers.") +
+      h2("The style system") +
+      ul(
+        "Sound profiles: thock, clack, poppy — argued like wine notes.",
+        "Keycap sets drop in limited runs and resell like sneakers.",
+        "The office hedge: a silent-tactile build for the meeting-heavy week.",
+      ) +
+      h3("The entry point") +
+      p("Fictional beginners start with one switch swap and end up with a drawer of parts, according to everyone in the hobby. 'It's not spending. It's research,' insists a fictional collector with, notably, seven boards.") +
+      p("Fictional demonstration article — keyboards, figures and quotes are invented for this demo platform."),
+    days: 9,
+    views: 7900,
+  },
+  {
+    title: "The Great Second-Hand Furniture Hunt Became a Sport",
+    subtitle: "Fictional marketplace athletes time their pickups like races.",
+    excerpt: "Dawn set alerts, trunk Tetris and the glory of a free dresser.",
+    categorySlug: "lifestyle",
+    authorIndex: 2,
+    tags: ["interiors", "web culture"],
+    image: "cover-apartment.jpg",
+    imageCaption: "Fictional marketplace-haul photography — demo content.",
+    content:
+      h2("The pickup window is a competition") +
+      p("Fictional marketplace listings for good furniture vanish in minutes, spawning a subculture of competitive thrifters: saved searches with instant alerts, trunk measured to the centimeter, and the legendary 'dawn run' for a free dresser.") +
+      quote("The dresser was free. The 6 a.m. drive was the price. Worth it.") +
+      h2("The tactics") +
+      ul(
+        "Alert thresholds: price below X or the words 'must go today'.",
+        "The trunk kit: blankets, straps, and a friend who owes you one.",
+        "Sandbagging: asking a question to hold the item while you drive. Controversial.",
+      ) +
+      h3("The real prize") +
+      p("Fictional second-hand hunters report the deepest satisfaction isn't the discount — it's the story. Every piece has a previous life, and the retelling is the furniture's real finish.") +
+      p("Fictional demonstration article — marketplaces, figures and quotes are invented for this demo platform."),
+    days: 11,
+    views: 7600,
+  },
+  {
+    title: "The Late-Night Monologue Moved to Streaming (And Got Better)",
+    subtitle: "Fictional comedy hosts discovered the 9 a.m. audience.",
+    excerpt: "Monologues now drop at breakfast, and the jokes are about last night's group chat.",
+    categorySlug: "entertainment",
+    authorIndex: 6,
+    tags: ["tv", "celebrity"],
+    image: "micro-stage.jpg",
+    imageCaption: "Fictional comedy-stage photography — demo content.",
+    content:
+      h2("The morning-after monologue") +
+      p("Fictional late-night hosts moved their monologues to streaming drops at 9 a.m. — covering the discourse that happened while the audience slept. The jokes got fresher because the targets were still trending.") +
+      quote("We used to joke about last night at 11:35 p.m. Now we joke about it while the group chat is still arguing.") +
+      h2("What changed in the room") +
+      ul(
+        "Live studio audiences were replaced by 'comment-section pen'.",
+        "Monologues are cut for clips first, watched second.",
+        "The bandleader still exists. Some things are sacred.",
+      ) +
+      h3("The ratings verdict") +
+      p("Fictional numbers show the 9 a.m. drop outperforming the traditional slot by 2.1x among under-30s — without cannibalizing the TV edit. Two releases, one show, zero disk shows.") +
+      p("Fictional demonstration article — hosts, shows and figures are invented for this demo platform."),
+    days: 16,
+    views: 7100,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -958,6 +1727,103 @@ const MICROBLOGS: MicroblogSeed[] = [
       { title: "The Strata", body: "Scroll down far enough and you hit the ancient layer: memes about a cancelled app, a screenshot of a convo with someone you no longer talk to, one blurry photo of a cat." },
       { title: "The Artifact", body: "Everyone has one image they cannot explain and cannot delete. It functions as an emotional save point." },
       { title: "The Archive", body: "Storage-full warnings are modern-day pressure to curate. We archive our lives in 12-second bursts. Fictional reflections, demo content." },
+    ],
+  },
+  // ---- v3 expansion — filling the required counts ----
+  {
+    title: "The Group Chat Power Rankings",
+    description: "A totally objective, definitely not petty ranking of group chat archetypes.",
+    categorySlug: "culture",
+    authorIndex: 7,
+    cover: "micro-phone.jpg",
+    days: 1,
+    featured: true,
+    slides: [
+      { title: "S-Tier: The Link Dropper", body: "Posts exactly what the chat needed 20 minutes before anyone asked. Never over-explains. Never posts selfies. A ghost with impeccable sources." },
+      { title: "A-Tier: The Keeper of Plans", body: "Actually books the restaurant. Actually makes the group photo happen. Will be referenced with reverence for decades." },
+      { title: "B-Tier: The Reactor", body: "Never types. Reacts to everything with the same three emojis. Present in spirit, absent in words. Honestly? Relatable." },
+      { title: "C-Tier: The 3 a.m. Essayist", body: "Nine messages in a row, each one a thesis. You will read all of them. You will not reply. Fictional taxonomy — demo content." },
+    ],
+  },
+  {
+    title: "Songs That Sound Like Summer Evening Walks",
+    description: "Four fictional tracks for golden hour, graded by exact shade of sunset.",
+    categorySlug: "music",
+    authorIndex: 0,
+    cover: "event-headphones.jpg",
+    days: 3,
+    slides: [
+      { title: "6:45 p.m. — The Warm-Up", body: "Acoustic, unhurried, one hand in your pocket. The song you play while locking the door." },
+      { title: "7:20 p.m. — The Golden Hour", body: "Synths like heat haze. This one gets the skyline shot. You will slow your walking pace unconsciously." },
+      { title: "7:50 p.m. — The Long Light", body: "A five-minute instrumental with one electric guitar. Nobody speaks. The group chat stays silent out of respect." },
+      { title: "8:15 p.m. — The Last of the Light", body: "Fictional closer with a chorus that sounds like a memory you haven't made yet. Demo content." },
+    ],
+  },
+  {
+    title: "Signs You've Been on the Same App Too Long",
+    description: "A three-slide diagnostic. No shame — just recognition.",
+    categorySlug: "tech",
+    authorIndex: 7,
+    cover: "micro-phone.jpg",
+    days: 6,
+    slides: [
+      { title: "The Reflexes", body: "You double-tap real photographs. You have tried to 'save draft' in a conversation. Your thumb knows the algorithm better than the engineers." },
+      { title: "The Vocabulary", body: "You say 'that's so on-brand' about people. You have referred to a friend as 'content'. You know what your Posting Voice sounds like." },
+      { title: "The Cure", body: "There is no cure. There is only the weekend, and the garden, and the remembering. Fictional — demo content, written from experience." },
+    ],
+  },
+  {
+    title: "Café Ranking: The Unhinged Criteria",
+    description: "We ranked fictional cafés by things no guide will tell you.",
+    categorySlug: "lifestyle",
+    authorIndex: 7,
+    cover: "micro-camera.jpg",
+    days: 8,
+    slides: [
+      { title: "Outlet Visibility", body: "The sacred metric. A café with visible outlets is a café that wants you there. A café with outlets behind the counter is a café that does not." },
+      { title: "The Music Test", body: "Loud enough to feel private, quiet enough to think. If the playlist is 'curated for vibes' — bonus points. If it's the radio: leave." },
+      { title: "The Third Strike", body: "Napkins that disintegrate. Cups that burn your hand. The barista who judges your order. Every café gets three strikes before the blacklist. Fictional — demo content." },
+    ],
+  },
+  {
+    title: "The 2 a.m. Snack Tier List",
+    description: "An exhaustive, scientific ranking of late-night options.",
+    categorySlug: "lifestyle",
+    authorIndex: 4,
+    cover: "micro-arcade.jpg",
+    days: 11,
+    slides: [
+      { title: "S-Tier: The Toast", body: "Buttered. Salted. Two minutes. It cannot be beaten at 2 a.m. It was not designed to be beaten at 2 a.m." },
+      { title: "A-Tier: The Cereal", body: "Any cereal. The milk must be cold. This is not negotiable; it is physics." },
+      { title: "B-Tier: The Crisps Sandwich", body: "Crisps. Between bread. Created by someone at their lowest and defended by them at their proudest." },
+      { title: "C-Tier: The 'Just Water'", body: "You are not hungry. You are tired. But the water is cold and the night is long. Respectable. Demo content." },
+    ],
+  },
+  {
+    title: "Plot Twists We're Still Not Over",
+    description: "Fictional shows, fictional twists, real feelings.",
+    categorySlug: "entertainment",
+    authorIndex: 6,
+    cover: "cover-cinema.jpg",
+    days: 13,
+    slides: [
+      { title: "The Season Finale", body: "The character everyone trusted did the thing. The thing cannot be unnamed in our group chat. We use code words now." },
+      { title: "The Reverse", body: "It wasn't the villain. It was the structure itself. The show lied to us beautifully and we thanked it." },
+      { title: "The Quiet One", body: "Not a twist — a reveal that recontextualized a hug from episode two. The fandom's reaction was a legal proceeding. Demo content." },
+    ],
+  },
+  {
+    title: "Concert Essentials: The Pockets Audit",
+    description: "What's actually in our pockets at a show, ranked by necessity.",
+    categorySlug: "music",
+    authorIndex: 7,
+    cover: "micro-festival.jpg",
+    days: 15,
+    slides: [
+      { title: "Essential: The Earplugs", body: "The newest essential. High-fidelity ones. Your future self at 4 p.m. the next day says thank you." },
+      { title: "Essential: The Backup Battery", body: "5,000 mAh minimum. The group chat must find you at the meeting point. This is the law." },
+      { title: "Optional: The Marker", body: "For the sign. There is always a sign. The sign will make the artist laugh or it will not be posted." },
+      { title: "Non-Essential: The Jacket", body: "You will not need it. You will carry it all night. You will bring it again next time. Demo content." },
     ],
   },
 ];
@@ -1114,6 +1980,233 @@ const QUIZZES: QuizSeed[] = [
       ] },
     ],
   },
+  // ---- v3 expansion — reaching the required quiz count ----
+  {
+    title: "What's Your Playlist Personality?",
+    description: "Five questions about how you actually listen. Receive your official playlist archetype.",
+    kind: "PERSONALITY",
+    cover: "event-headphones.jpg",
+    days: 2,
+    featured: true,
+    results: [
+      { key: "architect", title: "The Playlist Architect", description: "Your playlists have arcs. Intros, movements, outros. You've reordered a playlist 14 times and it was worth it. Nobody skips your transitions.", image: "event-headphones.jpg" },
+      { key: "chaos", title: "The Chaos Shuffle", description: "One playlist, 400 songs, no order, no mercy. House music into folk ballads into a podcast snippet. Your shuffle has no victims, only survivors.", image: "micro-arcade.jpg" },
+      { key: "keeper", title: "The Season Keeper", description: "You make a playlist every season like a crop rotation. September is a different person from June. Your archive is a diary.", image: "cover-interior.jpg" },
+      { key: "single", title: "The One-Song Devotee", description: "You found your song. You play it 200 times. You feel nothing and everything. The artist knows you by heart count alone.", image: "micro-stage.jpg" },
+    ],
+    questions: [
+      { prompt: "A new playlist starts with…", answers: [
+        { text: "A deliberate opener that sets the theme", resultKey: "architect" },
+        { text: "Whatever loaded first", resultKey: "chaos" },
+        { text: "This month's mood, tracked like weather", resultKey: "keeper" },
+        { text: "The same song as last time", resultKey: "single" },
+      ] },
+      { prompt: "Someone skips YOUR song. You…", answers: [
+        { text: "Feel the arc collapse", resultKey: "architect" },
+        { text: "Respect the chaos", resultKey: "chaos" },
+        { text: "Accept — seasons change people", resultKey: "keeper" },
+        { text: "Consider ending the friendship", resultKey: "single" },
+      ] },
+      { prompt: "Your ideal playlist length:", answers: [
+        { text: "45 minutes. One perfect arc.", resultKey: "architect" },
+        { text: "14 hours. A life.", resultKey: "chaos" },
+        { text: "Whatever the season demands", resultKey: "keeper" },
+        { text: "One song on loop is also a playlist", resultKey: "single" },
+      ] },
+      { prompt: "You share a playlist when…", answers: [
+        { text: "The order is perfect. Only then.", resultKey: "architect" },
+        { text: "Someone asks. Or doesn't.", resultKey: "chaos" },
+        { text: "The season changes", resultKey: "keeper" },
+        { text: "They need to hear THE song", resultKey: "single" },
+      ] },
+      { prompt: "The song ends. You…", answers: [
+        { text: "Hear the transition land perfectly", resultKey: "architect" },
+        { text: "Already shuffled to something unhinged", resultKey: "chaos" },
+        { text: "Note the season is ending", resultKey: "keeper" },
+        { text: "Play it again", resultKey: "single" },
+      ] },
+    ],
+  },
+  {
+    title: "Which Aesthetic Are You?",
+    description: "Five impossible style choices reveal your true aesthetic alignment.",
+    kind: "PERSONALITY",
+    cover: "cover-street.jpg",
+    days: 4,
+    results: [
+      { key: "vintage", title: "Vintage Archive", description: "Film grain, cardigans, handwritten notes. You dress like a 1974 photograph of a person who reads. Comfortable, intentional, immune to trends.", image: "cover-vinyl.jpg" },
+      { key: "neon", title: "Neon Streetwear", description: "One loud piece per outfit and the confidence of a streetlamp. You look like the city at night and you know it.", image: "cover-fashion.jpg" },
+      { key: "minimal", title: "Quiet Minimal", description: "Three colors, one silhouette, zero logos. Your outfit is a well-structured sentence. People ask where it's from. It's from restraint.", image: "cover-interior.jpg" },
+      { key: "sport", title: "Sport Core", description: "Track pants as tailoring. Sneakers rotated like seasons. You look fast even standing still — especially standing still.", image: "cover-running.jpg" },
+    ],
+    questions: [
+      { prompt: "Pick a color palette:", answers: [
+        { text: "Faded warm tones, like old photos", resultKey: "vintage" },
+        { text: "One neon against all black", resultKey: "neon" },
+        { text: "Cream, navy, exactly one accent", resultKey: "minimal" },
+        { text: "Team colors, always", resultKey: "sport" },
+      ] },
+      { prompt: "Your footwear of choice:", answers: [
+        { text: "Broken-in leather boots", resultKey: "vintage" },
+        { text: "Chunky silhouettes, loud soles", resultKey: "neon" },
+        { text: "Clean minimal sneakers", resultKey: "minimal" },
+        { text: "Performance anything", resultKey: "sport" },
+      ] },
+      { prompt: "Your bag contains…", answers: [
+        { text: "A film camera and a paperback", resultKey: "vintage" },
+        { text: "Backup rings and earrings", resultKey: "neon" },
+        { text: "Exactly what is needed, nothing more", resultKey: "minimal" },
+        { text: "A shaker and a playlist", resultKey: "sport" },
+      ] },
+      { prompt: "Pick a weekend:", answers: [
+        { text: "Flea markets and archives", resultKey: "vintage" },
+        { text: "Night market and rooftop", resultKey: "neon" },
+        { text: "One exhibition, one long lunch", resultKey: "minimal" },
+        { text: "Morning run, evening game", resultKey: "sport" },
+      ] },
+      { prompt: "Your style rule:", answers: [
+        { text: "Clothes should look lived-in", resultKey: "vintage" },
+        { text: "If it doesn't get noticed, why wear it", resultKey: "neon" },
+        { text: "You should notice the person, not the clothes", resultKey: "minimal" },
+        { text: "Dress for the workout you're about to skip", resultKey: "sport" },
+      ] },
+    ],
+  },
+  {
+    title: "BUZZROOM Trivia: The Internet Edition",
+    description: "Five fictional questions about the internet's greatest moments. Our own lore, tested.",
+    kind: "KNOWLEDGE",
+    cover: "micro-phone.jpg",
+    days: 6,
+    results: [
+      { key: "historian", title: "Internet Historian", description: "You know the lore, the dates and the origin stories. The archive lives in you. BUZZROOM salutes you.", minScore: 5, image: "micro-phone.jpg" },
+      { key: "native", title: "Certified Internet Native", description: "Strong fundamentals with a few gaps. You'll be citing this quiz in a group chat within the hour.", minScore: 3, image: "micro-arcade.jpg" },
+      { key: "tourist", title: "Digital Tourist", description: "You know the highlights. The deep lore eludes you — for now. The archive is open to all.", minScore: 1, image: "micro-stage.jpg" },
+      { key: "grass", title: "Just Got Here", description: "You touched grass so much the lawn knows your name. Healthy! Suspicious! Welcome anyway.", minScore: 0, image: "micro-camera.jpg" },
+    ],
+    questions: [
+      { prompt: "What is the first video ever uploaded to YouTube?", answers: [
+        { text: "\"Me at the zoo\" by jawed", isCorrect: true },
+        { text: "Charlie biting a finger" },
+        { text: "Rick Astley's comeback" },
+        { text: "A cat playing piano" },
+      ] },
+      { prompt: "Which is the most-liked TikTok of all time?", answers: [
+        { text: "Bella Poarch's M to the B lip sync", isCorrect: true },
+        { text: "Khaby Lame pointing at things" },
+        { text: "Zach King's broomstick" },
+        { text: "A cat named Jiff" },
+      ] },
+      { prompt: "The most-liked Instagram post ever is…", answers: [
+        { text: "Messi lifting the World Cup", isCorrect: true },
+        { text: "An egg", isCorrect: false },
+        { text: "Kylie Jenner's announcement" },
+        { text: "A sunset reel" },
+      ] },
+      { prompt: "Rickrolling became a meme because of…", answers: [
+        { text: "Never Gonna Give You Up bait-and-switch links", isCorrect: true },
+        { text: "A dance trend" },
+        { text: "A Super Bowl ad" },
+        { text: "A remix album" },
+      ] },
+      { prompt: "Zach King's most-viewed TikTok features…", answers: [
+        { text: "A broomstick that's secretly a skateboard", isCorrect: true },
+        { text: "A glass that's secretly a cake" },
+        { text: "The best hiding spot ever" },
+        { text: "A Hogwarts rejection letter" },
+      ] },
+    ],
+  },
+  {
+    title: "Which Streaming Show Should You Binge Tonight?",
+    description: "Five choices between fictional shows. Receive your destiny queue.",
+    kind: "PERSONALITY",
+    cover: "cover-cinema.jpg",
+    days: 9,
+    results: [
+      { key: "mystery", title: "The Slow-Burn Mystery", description: "Eight episodes, one question, zero shortcuts. You'll pause, theorize, text your group chat a diagram. Tonight you sleep at 2 a.m. and it's worth it.", image: "cover-ai.jpg" },
+      { key: "comfort", title: "The Comfort Sitcom", description: "The one you've seen 12 times. Laughter track as weighted blanket. Tonight is not for new things. Tonight is for the known.", image: "cover-cinema.jpg" },
+      { key: "epic", title: "The High-Fantasy Epic", description: "Maps, prophecies, seven nations and a season finale that requires a week of recovery. Clear your schedule. Both evenings.", image: "cover-nightcity.jpg" },
+      { key: "reality", title: "The Competition Reality", description: "Real people, one prize, structured chaos. You'll develop parasocial grudges by episode four and defend them by six.", image: "cover-gaming.jpg" },
+    ],
+    questions: [
+      { prompt: "Pick a runtime:", answers: [
+        { text: "50 minutes of plot, every second", resultKey: "mystery" },
+        { text: "22 minutes of familiar laughing", resultKey: "comfort" },
+        { text: "60 minutes of world-building", resultKey: "epic" },
+        { text: "45 minutes of structured chaos", resultKey: "reality" },
+      ] },
+      { prompt: "Your snack logistics:", answers: [
+        { text: "Prepared before episode one. No breaks.", resultKey: "mystery" },
+        { text: "The usual bowl. The usual seat.", resultKey: "comfort" },
+        { text: "Feast — it's an event", resultKey: "epic" },
+        { text: "Whatever, back in five minutes", resultKey: "reality" },
+      ] },
+      { prompt: "Group chat during watching:", answers: [
+        { text: "Muted.Spoilers are sacred.", resultKey: "mystery" },
+        { text: "You quote lines in real time", resultKey: "comfort" },
+        { text: "Live reactions with timestamps", resultKey: "epic" },
+        { text: "It IS the group chat topic", resultKey: "reality" },
+      ] },
+      { prompt: "Choose a cliffhanger:", answers: [
+        { text: "One clue, revealed in silence", resultKey: "mystery" },
+        { text: "The door opens — it's the pizza guy", resultKey: "comfort" },
+        { text: "Two armies, one dragon, screen cuts", resultKey: "epic" },
+        { text: "The underdog just got eliminated", resultKey: "reality" },
+      ] },
+      { prompt: "Tomorrow morning, you…", answers: [
+        { text: "Start a theory thread", resultKey: "mystery" },
+        { text: "Quote the classics", resultKey: "comfort" },
+        { text: "Reread the lore wiki", resultKey: "epic" },
+        { text: "Watch the reunion special", resultKey: "reality" },
+      ] },
+    ],
+  },
+  {
+    title: "How Online Are You, Really?",
+    description: "Five honest questions. Numbers do not lie. (These are fictional numbers.)",
+    kind: "KNOWLEDGE",
+    cover: "cover-creator.jpg",
+    days: 12,
+    results: [
+      { key: "terminal", title: "Terminally Online", description: "You ARE the discourse. You knew the meme in its larval stage. Please stay hydrated — the timeline needs you, but your spine does too.", minScore: 5, image: "micro-phone.jpg" },
+      { key: "fluent", title: "Fluent Scroller", description: "You know the formats, the rules, the etiquette. Online fluency without the aching thumbs. Balanced. Respected.", minScore: 3, image: "micro-arcade.jpg" },
+      { key: "casual", title: "Weekend Tourist", description: "You browse when the weather's bad. The trends reach you eventually, through a friend, with commentary.", minScore: 1, image: "micro-camera.jpg" },
+      { key: "mythical", title: "The Mythical Toucher of Grass", description: "You were outside for ALL of it. The sun? The birds? Incredible. This quiz was your one look inside the walls.", minScore: 0, image: "cover-running.jpg" },
+    ],
+    questions: [
+      { prompt: "A meme goes viral. You saw it…", answers: [
+        { text: "In its first hour, in a small forum", isCorrect: true },
+        { text: "The next morning, on the timeline" },
+        { text: "A week later, sent by a friend" },
+        { text: "In this quiz" },
+      ] },
+      { prompt: "Your camera roll screenshots are mostly…", answers: [
+        { text: "Lore receipts, saved for arguments", isCorrect: true },
+        { text: "Recipes and outfit inspo" },
+        { text: "Directions and confirmations" },
+        { text: "What's a screenshot" },
+      ] },
+      { prompt: "You learn breaking news…", answers: [
+        { text: "From a 12-view post by a niche account", isCorrect: true },
+        { text: "From the big aggregator accounts" },
+        { text: "From actual news sites, like a Victorian" },
+        { text: "When a family member calls" },
+      ] },
+      { prompt: "Your emoji keyboard usage is…", answers: [
+        { text: "Emoji, kaomoji and reaction images in rotation", isCorrect: true },
+        { text: "Standard set, used fluently" },
+        { text: "Thumbs up and heart, mostly" },
+        { text: "Full stops, respectfully" },
+      ] },
+      { prompt: "The group chat pings at 3 a.m. You…", answers: [
+        { text: "Are the one who pinged", isCorrect: true },
+        { text: "Read it, decide morning-you can handle it" },
+        { text: "Phone is on Do Not Disturb, as nature intended" },
+        { text: "Asleep — wait, what group chat?" },
+      ] },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1189,6 +2282,61 @@ const EVENTS: EventSeed[] = [
     location: "Austin, TX",
     ticketUrl: "https://tickets.buzzroom.test/arcade-finals",
   },
+  // ---- v3 expansion — reaching the required event count ----
+  {
+    title: "Sunrise Sessions: Rooftop Acoustic Series",
+    description: "Four fictional artists, one rooftop, zero electricity. Doors at 5:30 a.m. sharp — the sunrise is the headliner.",
+    kind: "CONCERT",
+    cover: "event-guitar.jpg",
+    inDays: 9,
+    durationHours: 3,
+    venue: "The Terrace, Hotel Aurelia",
+    location: "Lisbon, Portugal",
+    ticketUrl: "https://tickets.buzzroom.test/sunrise-sessions",
+  },
+  {
+    title: "Street Food Cinema: Open-Air Classics",
+    description: "Twelve food trucks, one 1970s classic on a 20-meter screen, zero chairs. Bring a blanket; the curb is the venue.",
+    kind: "MOVIE",
+    cover: "event-flags.jpg",
+    inDays: 20,
+    durationHours: 5,
+    venue: "Riverside Lot 4",
+    location: "Rotterdam, Netherlands",
+    ticketUrl: "https://tickets.buzzroom.test/street-food-cinema",
+  },
+  {
+    title: "The Zine Fair: Print Is Not Dead Edition",
+    description: "Sixty tables of photocopied culture. Swap meet rules apply: one zine for one zine, haggling encouraged, laptops banned.",
+    kind: "CULTURAL",
+    cover: "micro-arcade.jpg",
+    inDays: 27,
+    durationHours: 8,
+    venue: "Old Print Hall",
+    location: "Berlin, Germany",
+  },
+  {
+    title: "The Midnight Half Marathon",
+    description: "21.1 kilometers through the city at midnight, floodlit course, dumpling station at kilometer 15. The finish-line party is legendary and fictional.",
+    kind: "OTHER",
+    cover: "cover-track.jpg",
+    inDays: 35,
+    durationHours: 6,
+    venue: "Grand Avenue Start Line",
+    location: "Seoul, South Korea",
+    ticketUrl: "https://tickets.buzzroom.test/midnight-half",
+    featured: true,
+  },
+  {
+    title: "Analog Camera Swap & Learn",
+    description: "Bring a camera, leave with a different camera and three new skills. Film donated by a fictional lab that misses the smell of developer.",
+    kind: "CULTURAL",
+    cover: "cover-nightcity.jpg",
+    inDays: 42,
+    durationHours: 5,
+    venue: "Community Darkroom 12",
+    location: "Chicago, IL",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1205,6 +2353,223 @@ interface VideoSeed {
   days: number;
   featured?: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// SOCIAL BUZZ — verified real entries (spec 3/4/5)
+// Every URL below was verified via official sources before seeding:
+//  - YouTube via the official oEmbed API (title + channel + thumbnail confirmed)
+//  - TikTok video URLs confirmed across multiple independent published sources
+//  - Instagram post URLs confirmed via published reporting
+// ---------------------------------------------------------------------------
+
+interface SocialSeed {
+  platform: "YOUTUBE" | "TIKTOK" | "INSTAGRAM";
+  title: string;
+  creatorName: string;
+  creatorHandle: string;
+  profileUrl: string;
+  contentUrl: string;
+  caption?: string;
+  contentType: "VIDEO" | "REEL" | "CAROUSEL" | "IMAGE";
+  durationLabel?: string;
+  categorySlug?: string;
+  isFeatured?: boolean;
+  displayOrder: number;
+}
+
+const SOCIAL_POSTS: SocialSeed[] = [
+  // ---- YOUTUBE (5) — verified via https://www.youtube.com/oembed ----
+  {
+    platform: "YOUTUBE",
+    title: "Me at the zoo",
+    creatorName: "jawed",
+    creatorHandle: "@jawed",
+    profileUrl: "https://www.youtube.com/@jawed",
+    contentUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    caption: "The very first video ever uploaded to YouTube — 19 seconds that started the whole thing.",
+    contentType: "VIDEO",
+    durationLabel: "0:19",
+    categorySlug: "tech",
+    isFeatured: true,
+    displayOrder: 1,
+  },
+  {
+    platform: "YOUTUBE",
+    title: "PSY - GANGNAM STYLE(강남스타일) M/V",
+    creatorName: "officialpsy",
+    creatorHandle: "@officialpsy",
+    profileUrl: "https://www.youtube.com/@officialpsy",
+    contentUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
+    caption: "The video that broke YouTube's view counter — and made history doing it.",
+    contentType: "VIDEO",
+    durationLabel: "4:13",
+    categorySlug: "music",
+    displayOrder: 2,
+  },
+  {
+    platform: "YOUTUBE",
+    title: "Luis Fonsi - Despacito ft. Daddy Yankee",
+    creatorName: "LuisFonsiVEVO",
+    creatorHandle: "@LuisFonsiVEVO",
+    profileUrl: "https://www.youtube.com/@LuisFonsiVEVO",
+    contentUrl: "https://www.youtube.com/watch?v=kJQP7kiw5Fk",
+    caption: "One of the most-watched videos in the platform's history.",
+    contentType: "VIDEO",
+    durationLabel: "4:42",
+    categorySlug: "music",
+    displayOrder: 3,
+  },
+  {
+    platform: "YOUTUBE",
+    title: "Charlie bit my finger - again !",
+    creatorName: "HDCYT",
+    creatorHandle: "@HDCYT",
+    profileUrl: "https://www.youtube.com/@HDCYT",
+    contentUrl: "https://www.youtube.com/watch?v=_OBlgSz8sSM",
+    caption: "The original viral family moment — a precursor to everything the feed became.",
+    contentType: "VIDEO",
+    durationLabel: "0:56",
+    categorySlug: "culture",
+    displayOrder: 4,
+  },
+  {
+    platform: "YOUTUBE",
+    title: "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+    creatorName: "Rick Astley",
+    creatorHandle: "@RickAstleyYT",
+    profileUrl: "https://www.youtube.com/@RickAstleyYT",
+    contentUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    caption: "You already know what this is. The internet's favorite bait-and-switch, in 4K.",
+    contentType: "VIDEO",
+    durationLabel: "3:33",
+    categorySlug: "music",
+    displayOrder: 5,
+  },
+  // ---- TIKTOK (5) — URLs verified across multiple published sources ----
+  {
+    platform: "TIKTOK",
+    title: "The Harry Potter broomstick illusion",
+    creatorName: "Zach King",
+    creatorHandle: "@zachking",
+    profileUrl: "https://www.tiktok.com/@zachking",
+    contentUrl: "https://www.tiktok.com/@zachking/video/6768504823336815877",
+    caption: "They rejected my application to Hogwarts but I still found a way to be a wizard. 🧹 #illusion #magic #harrypotter",
+    contentType: "VIDEO",
+    categorySlug: "gaming",
+    isFeatured: true,
+    displayOrder: 1,
+  },
+  {
+    platform: "TIKTOK",
+    title: "Cm on bro #learnfromkhaby",
+    creatorName: "Khaby Lame",
+    creatorHandle: "@khaby.lame",
+    profileUrl: "https://www.tiktok.com/@khaby.lame",
+    contentUrl: "https://www.tiktok.com/@khaby.lame/video/6979606181463526661",
+    caption: "Cm on bro!! #learnfromkhaby #learnwithtiktok #imparacontiktok #khabylame",
+    contentType: "VIDEO",
+    categorySlug: "culture",
+    displayOrder: 2,
+  },
+  {
+    platform: "TIKTOK",
+    title: "M to the B — the most-liked TikTok ever",
+    creatorName: "Bella Poarch",
+    creatorHandle: "@bellapoarch",
+    profileUrl: "https://www.tiktok.com/@bellapoarch",
+    contentUrl: "https://www.tiktok.com/@bellapoarch/video/6862153058223197445",
+    caption: "To the bees #fyp — the lip sync that broke every record on the platform.",
+    contentType: "VIDEO",
+    categorySlug: "entertainment",
+    displayOrder: 3,
+  },
+  {
+    platform: "TIKTOK",
+    title: "The best hiding spot ever",
+    creatorName: "Zach King",
+    creatorHandle: "@zachking",
+    profileUrl: "https://www.tiktok.com/@zachking",
+    contentUrl: "https://www.tiktok.com/@zachking/video/6766278000783658245",
+    caption: "This is the best hiding spot ever #hideandseek #magic — over a billion views.",
+    contentType: "VIDEO",
+    categorySlug: "gaming",
+    displayOrder: 4,
+  },
+  {
+    platform: "TIKTOK",
+    title: "Brother, you could have invented something more useful",
+    creatorName: "Khaby Lame",
+    creatorHandle: "@khaby.lame",
+    profileUrl: "https://www.tiktok.com/@khaby.lame",
+    contentUrl: "https://www.tiktok.com/@khaby.lame/video/7256864848171109658",
+    caption: "Brother, you could have invented something more useful. With this, you've really driven me to despair! #learnfromkhaby #comic #comedy",
+    contentType: "VIDEO",
+    categorySlug: "culture",
+    displayOrder: 5,
+  },
+  // ---- INSTAGRAM (5) — post URLs confirmed via published reporting ----
+  {
+    platform: "INSTAGRAM",
+    title: "The World Record Egg",
+    creatorName: "Egg Gang",
+    creatorHandle: "@world_record_egg",
+    profileUrl: "https://www.instagram.com/world_record_egg/",
+    contentUrl: "https://www.instagram.com/p/BsOGulcndj-/",
+    caption: "Let's set a world record together and get the most liked post on Instagram. #LikeTheEgg #EggGang",
+    contentType: "IMAGE",
+    categorySlug: "culture",
+    isFeatured: true,
+    displayOrder: 1,
+  },
+  {
+    platform: "INSTAGRAM",
+    title: "Messi lifts the World Cup",
+    creatorName: "Lionel Messi",
+    creatorHandle: "@leomessi",
+    profileUrl: "https://www.instagram.com/leomessi/",
+    contentUrl: "https://www.instagram.com/p/CmUv48DLvxd/",
+    caption: "The most-liked post in Instagram history — the trophy lift seen around the world.",
+    contentType: "CAROUSEL",
+    categorySlug: "sports",
+    displayOrder: 2,
+  },
+  {
+    platform: "INSTAGRAM",
+    title: "Freestyle football at the waterfall",
+    creatorName: "Riswan (Guinness Record Reel)",
+    creatorHandle: "@riswan_freestyle",
+    profileUrl: "https://www.instagram.com/riswan_freestyle/",
+    contentUrl: "https://www.instagram.com/reel/C11yUlVv8qh/",
+    caption: "The Guinness-recorded most-viewed Instagram Reel — one kick, one waterfall, 554M views.",
+    contentType: "REEL",
+    categorySlug: "sports",
+    displayOrder: 3,
+  },
+  {
+    platform: "INSTAGRAM",
+    title: "Khaby Lame x Sonu Sood collab reel",
+    creatorName: "Khaby Lame",
+    creatorHandle: "@khaby.lame",
+    profileUrl: "https://www.instagram.com/khaby00/",
+    contentUrl: "https://www.instagram.com/reel/CmKD87qou3H/",
+    caption: "When Sonu's straw steals the spotlight #learnfromkhaby #learnwithinstagram #india",
+    contentType: "REEL",
+    categorySlug: "entertainment",
+    displayOrder: 4,
+  },
+  {
+    platform: "INSTAGRAM",
+    title: "The Stormi announcement",
+    creatorName: "Kylie Jenner",
+    creatorHandle: "@kyliejenner",
+    profileUrl: "https://www.instagram.com/kyliejenner/",
+    contentUrl: "https://www.instagram.com/p/Be3rTNplCHf",
+    caption: "The post that held the most-liked record before the egg came for the crown.",
+    contentType: "IMAGE",
+    categorySlug: "entertainment",
+    displayOrder: 5,
+  },
+];
 
 const VIDEOS: VideoSeed[] = [
   {
@@ -1272,6 +2637,23 @@ const VIDEOS: VideoSeed[] = [
     thumbnail: "cover-march.jpg",
     days: 12,
   },
+  // ---- v3 expansion — reaching the required video count ----
+  {
+    title: "How the Group Chat Became a Neighborhood Watch",
+    description: "Video companion to our hyperlocal safety report — three blocks, one chat, real results.",
+    categorySlug: "news",
+    youtubeId: "hT_nvWreIhg",
+    thumbnail: "cover-nightcity.jpg",
+    days: 2,
+  },
+  {
+    title: "The Water Sommelier Tasting, Uncut",
+    description: "Our skeptical panel tries nine fictional pairings blind. The results surprised exactly one editor.",
+    categorySlug: "lifestyle",
+    youtubeId: "ZbZSe6N_BXs",
+    thumbnail: "cover-cafe.jpg",
+    days: 4,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1291,6 +2673,7 @@ async function main() {
     prisma.microblog.deleteMany(),
     prisma.event.deleteMany(),
     prisma.video.deleteMany(),
+    prisma.socialPost.deleteMany(),
     prisma.auditLog.deleteMany(),
     prisma.articleTag.deleteMany(),
     prisma.articleRevision.deleteMany(),
@@ -1393,6 +2776,8 @@ async function main() {
     lifestyle: "cover-interior.jpg",
     music: "event-headphones.jpg",
     gaming: "cover-gaming.jpg",
+    business: "cover-analytics.jpg",
+    sports: "cover-stadium.jpg",
   };
   const categoryIds: Record<string, string> = {};
   for (const c of CATEGORIES) {
@@ -1680,6 +3065,42 @@ async function main() {
     createdVideos.push(row.id);
   }
 
+  // social buzz — verified real entries
+  console.log("→ social buzz (verified real URLs)");
+  for (const s of SOCIAL_POSTS) {
+    const { deriveSocialMeta } = await import("../src/lib/social");
+    const meta = deriveSocialMeta({ platform: s.platform, contentUrl: s.contentUrl });
+    if (!meta.valid) {
+      console.warn(`  ! invalid ${s.platform} URL skipped: ${s.contentUrl}`);
+      continue;
+    }
+    // official deterministic thumbnail for YouTube entries
+    let thumbnailUrl: string | null = null;
+    if (s.platform === "YOUTUBE" && meta.videoId) {
+      thumbnailUrl = `https://i.ytimg.com/vi/${meta.videoId}/hqdefault.jpg`;
+    }
+    await prisma.socialPost.create({
+      data: {
+        platform: s.platform,
+        title: s.title,
+        creatorName: s.creatorName,
+        creatorHandle: s.creatorHandle,
+        profileUrl: s.profileUrl,
+        contentUrl: s.contentUrl,
+        embedUrl: meta.embedUrl,
+        thumbnailUrl,
+        caption: s.caption ?? null,
+        contentType: s.contentType,
+        durationLabel: s.durationLabel ?? null,
+        categoryId: s.categorySlug ? categoryIds[s.categorySlug] ?? null : null,
+        isFeatured: Boolean(s.isFeatured),
+        displayOrder: s.displayOrder,
+        status: "PUBLISHED",
+        publishedAt: daysAgo(1),
+      },
+    });
+  }
+
   // homepage configuration
   console.log("→ homepage configuration");
   const bySlug = (s: string) => createdArticles.find((a) => a.slug === s)?.id ?? null;
@@ -1769,7 +3190,7 @@ async function main() {
     ],
   });
 
-  console.log(`✔ Seed complete: ${createdArticles.length} published articles (+3 workflow demos), ${CATEGORIES.length} categories, ${AUTHORS.length} authors, ${MICROBLOGS.length} microblogs, ${QUIZZES.length} quizzes, ${EVENTS.length} events, ${VIDEOS.length} videos.`);
+  console.log(`✔ Seed complete: ${createdArticles.length} published articles (+3 workflow demos), ${CATEGORIES.length} categories, ${AUTHORS.length} authors, ${MICROBLOGS.length} microblogs, ${QUIZZES.length} quizzes, ${EVENTS.length} events, ${VIDEOS.length} videos, ${SOCIAL_POSTS.length} verified social entries.`);
   console.log("  CMS demo accounts: superadmin@buzzroom.test / Admin!2026 · editor@buzzroom.test / Editor!2026 · author@buzzroom.test / Author!2026");
 }
 

@@ -36,6 +36,19 @@ enum EventKind {
   OTHER
 }
 
+enum SocialPlatform {
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
+}
+
+enum SocialContentType {
+  VIDEO
+  REEL
+  CAROUSEL
+  IMAGE
+}
+
 enum UserRole {
   SUPER_ADMIN
   ADMIN
@@ -213,6 +226,7 @@ model Category {
   articles       Article[]
   microblogs     Microblog[]
   videos         Video[]
+  socialPosts    SocialPost[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -527,6 +541,34 @@ model Video {
   @@index([categoryId])
   @@index([deletedAt])
   @@map("videos")
+}
+
+model SocialPost {
+  id            String            @id @default(cuid())
+  platform      SocialPlatform
+  title         String
+  creatorName   String
+  creatorHandle String
+  profileUrl    String
+  contentUrl    String            @unique
+  embedUrl      String?
+  thumbnailUrl  String?
+  caption       String?
+  contentType   SocialContentType @default(VIDEO)
+  durationLabel String?
+  category      Category?         @relation(fields: [categoryId], references: [id])
+  categoryId    String?
+  isFeatured    Boolean           @default(false)
+  displayOrder  Int               @default(0)
+  status        ArticleStatus     @default(PUBLISHED)
+  publishedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  deletedAt     DateTime?
+
+  @@index([platform, status, displayOrder])
+  @@index([deletedAt])
+  @@map("social_posts")
 }
 
 // ---------------------------------------------------------------------------

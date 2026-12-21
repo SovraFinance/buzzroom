@@ -1,0 +1,116 @@
+import { test, expect } from "@playwright/test";
+import { ACCOUNTS, login } from "./helpers";
+
+const stamp = Date.now().toString(36).slice(-6);
+
+test.describe("Social Buzz — social media integration", () => {
+  test("homepage renders all three social subsections with real content", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("YouTube — Watch Now")).toBeVisible();
+    await expect(page.getByText("TikTok — Viral Feed")).toBeVisible();
+    await expect(page.getByText("Instagram — Latest Drops")).toBeVisible();
+    // YouTube cards carry official thumbnails
+    await expect(page.locator("#social-buzz img[src*='i.ytimg.com']").first()).toBeVisible({ timeout: 30_000 });
+    // TikTok vertical cards
+    await expect(page.locator("#social-buzz").getByText("Zach King").first()).toBeVisible();
+    await expect(page.locator("#social-buzz").getByText("Khaby Lame").first()).toBeVisible();
+    // Instagram cards carry handles
+    await expect(page.locator("#social-buzz").getByText("@world_record_egg")).toBeVisible();
+    await expect(page.locator("#social-buzz").getByText("@leomessi")).toBeVisible();
+  });
+
+  test("YouTube video modal opens, embeds, and closes", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#social-buzz article button[aria-label^='Play']").first().click();
+    // modal is open with an official YouTube embed
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("iframe[src*='youtube-nocookie.com/embed']")).toBeVisible();
+    // creator info shown
+    await expect(page.getByRole("dialog").getByText("jawed").or(page.getByRole("dialog").getByText("Zach King"))).toBeVisible();
+    // external link present
+    await expect(page.getByRole("dialog").getByText("Open on YouTube")).toBeVisible();
+    // close stops playback (iframe unmounts)
+    await page.getByLabel("Close player").nth(1).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("iframe[src*='youtube-nocookie.com/embed']")).toHaveCount(0);
+  });
+
+  test("TikTok modal opens with the branded preview and external link", async ({ page }) => {
+    await page.goto("/");
+    const tiktokCard = page.locator("#social-buzz article button[aria-label^='Play']").nth(5);
+    await tiktokCard.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    // TikTok uses the spec's fallback path: branded preview + external CTA (no third-party iframe)
+    await expect(page.getByRole("dialog").getByText("Open on TikTok").first()).toBeVisible();
+    await expect(page.getByRole("dialog").getByText(/Embed not available|TikTok restricted/i).first()).toBeVisible();
+    await page.getByLabel("Close player").nth(1).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("Instagram cards link directly to the original posts", async ({ page }) => {
+    await page.goto("/");
+    const igLink = page.locator("#social-buzz a[href*='instagram.com/p/']").first();
+    await expect(igLink).toBeVisible();
+    const href = await igLink.getAttribute("href");
+    expect(href).toContain("instagram.com");
+    // creator profile links present
+    await expect(page.locator("#social-buzz a[href*='instagram.com/world_record_egg/']").first()).toBeVisible();
+  });
+
+  test("CMS: social entries are listed per platform", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/social/youtube");
+    await expect(page.getByText("Me at the zoo")).toBeVisible();
+    await page.goto("/admin/social/tiktok");
+    await expect(page.getByText("Zach King").first()).toBeVisible();
+    await page.goto("/admin/social/instagram");
+    await expect(page.getByText("@world_record_egg")).toBeVisible();
+    await page.goto("/admin/social");
+    await expect(page.locator("tr").filter({ hasText: "YOUTUBE" }).first()).toBeVisible();
+  });
+
+  test("CMS: add → publish → verify → delete a social entry", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/social");
+    await page.getByRole("button", { name: "Add entry" }).click();
+    const form = page.locator("form");
+    await form.locator("select").nth(0).selectOption("YOUTUBE");
+    await form.locator("select").nth(1).selectOption("VIDEO");
+    await form.locator("input").nth(0).fill(`CMS Social Probe ${stamp}`);
+    await form.locator("input").nth(1).fill("BUZZROOM Editors");
+    await form.locator("input").nth(2).fill("@buzzroom");
+    // content URL — a real verified YouTube video NOT already in the seed
+    await form.locator("input").nth(3).fill("https://www.youtube.com/watch?v=RgKAFK5djSk");
+    await form.locator("input").nth(4).fill("https://www.youtube.com/@wizkhalifamusic9871");
+    await page.getByRole("button", { name: "Add to feed" }).click();
+    await expect(page.locator("text=Social entry added")).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(1200);
+
+    // entry exists and is published by default
+    await page.goto("/admin/social/youtube");
+    await expect(page.getByText(`CMS Social Probe ${stamp}`)).toBeVisible();
+
+    // delete it again — register the dialog handler before clicking the trash button
+    const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
+    page.once("dialog", (d) => d.accept());
+    await row.getByLabel(`Delete CMS Social Probe ${stamp}`).click();
+    await expect(row).toHaveCount(0, { timeout: 30_000 });
+  });
+
+  test("invalid platform URLs are rejected by the CMS with a helpful error", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/social");
+    await page.getByRole("button", { name: "Add entry" }).click();
+    const form = page.locator("form");
+    await form.locator("input").nth(0).fill("Bad URL Probe");
+    await form.locator("input").nth(1).fill("Test Creator");
+    await form.locator("input").nth(2).fill("@test");
+    // Instagram selected, but a YouTube URL provided
+    await form.locator("select").nth(0).selectOption("INSTAGRAM");
+    await form.locator("input").nth(3).fill("https://www.youtube.com/watch?v=9bZkp7q19f0");
+    await form.locator("input").nth(4).fill("https://www.instagram.com/test/");
+    await page.getByRole("button", { name: "Add to feed" }).click();
+    await expect(page.locator("text=/Not a valid Instagram|must belong to instagram/i")).toBeVisible({ timeout: 30_000 });
+  });
+});
