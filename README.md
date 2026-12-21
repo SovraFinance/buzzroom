@@ -1,11 +1,27 @@
 # BUZZROOM — The Internet Has A Lot To Say.
 
+**Live demo: https://buzzroom-plum.vercel.app** · **Studio (CMS): https://buzzroom-plum.vercel.app/admin**
+
 A complete, production-quality **digital culture & entertainment platform** with a full editorial CMS.
 Built as a flagship demonstration for a digital web development studio: one core publishing system
 that can be customized per client (media brands, entertainment magazines, internet culture publications).
 
 > ⚠️ **All demo content (articles, authors, quizzes, events, statistics) is fictional sample material**
 > created to showcase the platform. This is clearly labeled on the public site.
+
+## Deployment
+
+| Piece | Provider | Detail |
+|---|---|---|
+| Hosting | Vercel | Next.js 15, `main` branch auto-deploys |
+| Database | Neon PostgreSQL 18 | pooled connection, `sslmode=require` |
+| Media storage | Neon (`media_blobs` bytea table) | `MEDIA_STORAGE_DRIVER=database` — no temp filesystem |
+| Scheduled publishing | Vercel Cron (daily) | `/api/cron/publish-scheduled` + in-process worker |
+
+Production env vars (set in Vercel dashboard, never committed): `DATABASE_URL`, `AUTH_SECRET`,
+`NEXT_PUBLIC_SITE_URL`, `CRON_SECRET`, `MEDIA_STORAGE_DRIVER=database`.
+
+To redeploy: `git push` to `main` (if Vercel Git integration is connected) or `vercel deploy --prod`.
 
 ## Products
 
