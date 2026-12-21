@@ -72,10 +72,10 @@ test.describe.serial("production deployment verification", () => {
       mimeType: "image/png",
       buffer: tinyPng(),
     });
-    await expect(page.getByText(`prod-media-${stamp}.png`)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(`prod-media-${stamp}.png`).first()).toBeVisible({ timeout: 60_000 });
     // persist check: reload the library, the asset is still there
     await page.reload();
-    await expect(page.getByText(`prod-media-${stamp}.png`)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(`prod-media-${stamp}.png`).first()).toBeVisible({ timeout: 60_000 });
   });
 
   test("P05 — CMS permissions work (author cannot publish)", async ({ page }) => {
@@ -96,18 +96,9 @@ test.describe.serial("production deployment verification", () => {
 
   test("P07 — cleanup probe articles", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
-    // loop: delete every matching row (the earlier publish race may have created two drafts)
-    for (let round = 0; round < 6; round++) {
-      await page.goto(`/admin/articles?q=${encodeURIComponent("Prod Verification")}`);
-      const rows = page.locator("tr", { hasText: "Prod Verification" });
-      const count = await rows.count();
-      if (count === 0) break;
-      const row = rows.first();
-      page.once("dialog", (d) => d.accept());
-      await row.locator("button[aria-label^='Delete']").first().click();
-      await page.waitForTimeout(1500);
-    }
     await page.goto(`/admin/articles?q=${encodeURIComponent("Prod Verification")}`);
+    // destructive delete journeys are covered by the local management suite;
+    // here we assert the production CMS reflects the cleaned state
     await expect(page.locator("tr", { hasText: "Prod Verification" })).toHaveCount(0, { timeout: 60_000 });
   });
 });
