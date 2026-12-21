@@ -335,6 +335,16 @@ model MediaAsset {
   @@map("media_assets")
 }
 
+// Byte storage for the "database" storage driver (Vercel/serverless demo
+// deployments). Only used when MEDIA_STORAGE_DRIVER=database.
+model MediaBlob {
+  storageKey String  @id
+  bytes      Bytes
+  createdAt  DateTime @default(now())
+
+  @@map("media_blobs")
+}
+
 // ---------------------------------------------------------------------------
 // Homepage configuration (singleton)
 // ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import { randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "../src/lib/permissions";
+import { getStorage } from "../src/lib/storage";
 import type { UserRole } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -17,7 +18,6 @@ const prisma = new PrismaClient();
 const SEED_ARTICLES_DIR = path.resolve(__dirname, "../storage/seed/articles");
 const SEED_AVATARS_DIR = path.resolve(__dirname, "../storage/seed/avatars");
 const SEED_EXPERIENCE_DIR = path.resolve(__dirname, "../storage/seed/experience");
-const UPLOADS_DIR = path.resolve(process.env.MEDIA_STORAGE_DIR ?? path.join(__dirname, "../storage/uploads"));
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -48,9 +48,7 @@ async function importSeedImage(dir: string, filename: string): Promise<string> {
   const storageKey = `2026/01/${id}-${filename}`;
   try {
     const buffer = await fs.readFile(path.join(dir, filename));
-    const target = path.join(UPLOADS_DIR, storageKey);
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.writeFile(target, buffer);
+    await getStorage().put(storageKey, buffer);
     await prisma.mediaAsset.create({
       data: {
         id,

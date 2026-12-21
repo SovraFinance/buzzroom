@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { getSiteSettings } from "@/lib/settings";
 import { publishedWhere } from "@/lib/queries";
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const settings = await getSiteSettings();
   const base = (settings.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");

@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { prisma } from "@/lib/db";
 
 /**
  * Media storage abstraction.
@@ -57,6 +58,36 @@ class LocalDriver implements StorageDriver {
   }
 }
 
+class DatabaseDriver implements StorageDriver {
+  name = "database";
+
+  async put(key: string, data: Buffer): Promise<void> {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO media_blobs (storage_key, bytes) VALUES ($1, $2)
+       ON CONFLICT (storage_key) DO UPDATE SET bytes = EXCLUDED.bytes`,
+      key,
+      data,
+    );
+  }
+
+  async get(key: string): Promise<Buffer | null> {
+    const rows = await prisma.$queryRawUnsafe<Array<{ bytes: Buffer }>>(
+      `SELECT bytes FROM media_blobs WHERE storage_key = $1`,
+      key,
+    );
+    if (!rows.length) return null;
+    return Buffer.from(rows[0].bytes);
+  }
+
+  async delete(key: string): Promise<void> {
+    await prisma.$executeRawUnsafe(`DELETE FROM media_blobs WHERE storage_key = $1`, key);
+  }
+
+  resolveAbsolutePath(key: string): string {
+    return `database://${key}`;
+  }
+}
+
 function resolveBaseDir(): string {
   const configured = process.env.MEDIA_STORAGE_DIR ?? "./storage/uploads";
   return path.isAbsolute(configured) ? configured : path.resolve(process.cwd(), configured);
@@ -67,10 +98,14 @@ let driver: StorageDriver | null = null;
 export function getStorage(): StorageDriver {
   if (!driver) {
     const name = (process.env.MEDIA_STORAGE_DRIVER ?? "local").toLowerCase();
-    if (name !== "local") {
-      console.warn(`[storage] unknown driver "${name}", falling back to local disk`);
+    if (name === "database") {
+      driver = new DatabaseDriver();
+    } else {
+      if (name !== "local") {
+        console.warn(`[storage] unknown driver "${name}", falling back to local disk`);
+      }
+      driver = new LocalDriver(resolveBaseDir());
     }
-    driver = new LocalDriver(resolveBaseDir());
   }
   return driver;
 }
@@ -92,8 +127,7 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
 export function validateFileContent(buffer: Buffer, mimeType: string, filename: string): {
   ok: boolean;
   reason?: string;
-} {
-  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+} {  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
   const expectedExt: Record<string, string[]> = {
     "image/jpeg": ["jpg", "jpeg"],
     "image/png": ["png"],
