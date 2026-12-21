@@ -140,6 +140,9 @@ export function ArticleEditor({
   const isFirstRender = useRef(true);
   const createdIdRef = useRef<string | null>(null);
   const currentId = article.id ?? createdIdRef.current;
+  // single-flight guard: never run two createArticle calls concurrently
+  // (autosave + manual Save can otherwise both race past createdIdRef)
+  const inFlightCreate = useRef<Promise<{ ok: boolean; id?: string }> | null>(null);
 
   const showToast = useCallback((message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
@@ -200,6 +203,13 @@ export function ArticleEditor({
         if (!silent) showToast("Give the story a title first", "error");
         return { ok: false };
       }
+      // if an initial creation is already in flight, join it instead of duplicating
+      if (!article.id && !createdIdRef.current && inFlightCreate.current) {
+        const result = await inFlightCreate.current;
+        setSaveState("saved");
+        if (!silent) showToast("Saved");
+        return { ok: result.ok, id: createdIdRef.current ?? undefined };
+      }
       setSaveState("saving");
       let result: ActionResult<{ id: string; slug: string }>;
       const payload = buildPayload();
@@ -207,8 +217,15 @@ export function ArticleEditor({
       if (id) {
         result = await updateArticle(id, payload);
       } else {
-        result = await createArticle(payload);
-        if (result.ok && result.data?.id) createdIdRef.current = result.data.id;
+        const creation = createArticle(payload)
+          .then((r) => {
+            if (r.ok && r.data?.id) createdIdRef.current = r.data.id;
+            return r;
+          })
+          .catch(() => ({ ok: false, message: "Create failed" }) as ActionResult<{ id: string; slug: string }>);
+        inFlightCreate.current = creation;
+        result = await creation;
+        inFlightCreate.current = null;
       }
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
