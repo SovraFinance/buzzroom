@@ -10,7 +10,9 @@ import { ShareButtons } from "@/components/public/share-buttons";
 import { ViewTracker } from "@/components/public/view-tracker";
 import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
 
-export const revalidate = 60;
+// Article pages render per-request: guaranteed-fresh publish/unpublish state and
+// accurate engagement reads (spec: SSR where appropriate).
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -65,7 +67,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     image: article.coverMediaId ? [absoluteUrl(`/api/media/${article.coverMediaId}`)] : undefined,
     datePublished: article.publishedAt?.toISOString(),
     dateModified: (article.updatedContentAt ?? article.updatedAt).toISOString(),
-    author: { "@type": "Person", name: article.author.name, url: absoluteUrl(`/authors/${article.author.slug}`) },
+    author: { "@type": "Person", name: article.author.name, url: absoluteUrl(`/author/${article.author.slug}`) },
     publisher: { "@type": "Organization", name: "BUZZROOM", url: absoluteUrl("/") },
     mainEntityOfPage: absoluteUrl(`/article/${article.slug}`),
     articleSection: article.category.name,
@@ -129,7 +131,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </div>
             )}
             <div>
-              <Link href={`/authors/${article.author.slug}`} className="font-display font-bold hover:text-accent">
+              <Link href={`/author/${article.author.slug}`} className="font-display font-bold hover:text-accent">
                 {article.author.name}
               </Link>
               <p className="text-xs text-muted">
@@ -239,7 +241,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   </div>
                 )}
                 <div>
-                  <Link href={`/authors/${article.author.slug}`} className="font-display text-lg font-bold hover:text-accent">
+                  <Link href={`/author/${article.author.slug}`} className="font-display text-lg font-bold hover:text-accent">
                     {article.author.name}
                   </Link>
                   <p className="text-xs text-muted">{article.author.position}</p>
@@ -247,7 +249,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </div>
               {article.author.bio && <p className="mt-4 line-clamp-4 text-sm text-muted">{article.author.bio}</p>}
               <Link
-                href={`/authors/${article.author.slug}`}
+                href={`/author/${article.author.slug}`}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 font-display text-sm font-bold hover:border-accent hover:text-accent"
               >
                 All stories by {article.author.name.split(" ")[0]} <ArrowRight className="h-3.5 w-3.5" />

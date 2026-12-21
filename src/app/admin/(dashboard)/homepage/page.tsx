@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomepageAdminPage() {
   const user = await requirePermission("dashboard:view");
-  const [config, published, categories] = await Promise.all([
+  const [config, published, categories, microblogs, quizzes, events, videos] = await Promise.all([
     getHomepageConfig(),
     prisma.article.findMany({
       where: { status: "PUBLISHED", deletedAt: null },
@@ -21,7 +21,13 @@ export default async function HomepageAdminPage() {
       orderBy: { displayOrder: "asc" },
       select: { name: true, slug: true, color: true },
     }),
+    prisma.microblog.findMany({ where: { deletedAt: null }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } }),
+    prisma.quiz.findMany({ where: { deletedAt: null }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } }),
+    prisma.event.findMany({ where: { deletedAt: null }, orderBy: { startsAt: "asc" }, select: { id: true, title: true } }),
+    prisma.video.findMany({ where: { deletedAt: null }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } }),
   ]);
+
+  const toPicker = (rows: Array<{ id: string; title: string }>) => rows.map((r) => ({ id: r.id, title: r.title, status: "" }));
 
   return (
     <>
@@ -31,8 +37,12 @@ export default async function HomepageAdminPage() {
       />
       <HomepageManager
         config={config}
-        published={published}
+        published={toPicker(published)}
         categories={categories}
+        microblogs={toPicker(microblogs)}
+        quizzes={toPicker(quizzes)}
+        events={toPicker(events)}
+        videos={toPicker(videos)}
         canManage={hasPermission(user.role, "homepage:manage")}
       />
     </>

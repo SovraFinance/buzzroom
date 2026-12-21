@@ -49,6 +49,10 @@ export interface HomepageConfig {
   trendingArticleIds: string[];
   popularOverrideIds: string[];
   categorySlugs: string[];
+  microblogIds: string[];
+  quizIds: string[];
+  eventIds: string[];
+  videoIds: string[];
   latestLimit: number;
 }
 
@@ -59,6 +63,10 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomepageConfig = {
   trendingArticleIds: [],
   popularOverrideIds: [],
   categorySlugs: [],
+  microblogIds: [],
+  quizIds: [],
+  eventIds: [],
+  videoIds: [],
   latestLimit: 12,
 };
 
@@ -100,6 +108,10 @@ export async function getHomepageConfig(): Promise<HomepageConfig> {
     trendingArticleIds: Array.isArray(parsed.trendingArticleIds) ? parsed.trendingArticleIds : [],
     popularOverrideIds: Array.isArray(parsed.popularOverrideIds) ? parsed.popularOverrideIds : [],
     categorySlugs: Array.isArray(parsed.categorySlugs) ? parsed.categorySlugs : [],
+    microblogIds: Array.isArray(parsed.microblogIds) ? parsed.microblogIds : [],
+    quizIds: Array.isArray(parsed.quizIds) ? parsed.quizIds : [],
+    eventIds: Array.isArray(parsed.eventIds) ? parsed.eventIds : [],
+    videoIds: Array.isArray(parsed.videoIds) ? parsed.videoIds : [],
   };
 }
 

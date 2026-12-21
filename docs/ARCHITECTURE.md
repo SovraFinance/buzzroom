@@ -5,19 +5,23 @@
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                     Public website (SSR/ISR)               │
-│  /  /category/[slug]  /article/[slug]  /search  /tag/[slug]│
-│  /authors/[slug]  /about  /contact  legal pages  rss/sitemap
+│  /  /buzz-now  /category/[slug]  /article/[slug]           │
+│  /microblog[/slug]  /playground  /quiz/[slug]              │
+│  /events[/slug]  /watch[/slug]  /search  /author/[slug]    │
+│  /tag/[slug]  legal pages  rss/sitemap                     │
 ├────────────────────────────────────────────────────────────┤
-│                     Editorial CMS (/admin)                 │
-│  login · dashboard · articles · editor · media · taxonomy  │
-│  homepage config · newsletter · inbox · users · settings   │
+│                  BUZZROOM STUDIO (/admin)                  │
+│  login · dashboard · articles · editor · media             │
+│  quick reads · playground · events · videos                │
+│  homepage config · taxonomy · newsletter · inbox           │
+│  users · settings · audit                                  │
 ├────────────────────────────────────────────────────────────┤
 │                    Shared server layer                     │
 │  Server Actions (mutations) · Route Handlers (uploads,     │
-│  search, public forms, cron, media streaming)              │
+│  feed, quiz attempts, search, public forms, cron, media)   │
 ├────────────────────────────────────────────────────────────┤
 │  Prisma ORM → PostgreSQL · Storage adapter · Mail adapter  │
-│  Scheduler (in-process) · Audit log · Rate limiter         │
+│  Quiz engine (shared client/server) · Scheduler · Audit    │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -39,6 +43,8 @@ src/
 │  │  ├─ auth/…              # Auth.js + password reset endpoints
 │  │  ├─ admin/media/…       # upload (validated), list, CSV export
 │  │  ├─ media/[id]/         # public media streaming (immutable cache)
+│  │  ├─ feed/               # homepage load-more feed
+│  │  ├─ quizzes/[slug]/attempt/ # quiz attempt recording (server-verified)
 │  │  ├─ newsletter|contact/ # public forms (rate limited)
 │  │  ├─ articles/[id]/view/ # engagement counter
 │  │  └─ cron/publish-scheduled/
@@ -51,7 +57,8 @@ src/
 │  ├─ auth.ts / auth.config.ts / session.ts   # Auth.js + RBAC helpers
 │  ├─ permissions.ts         # permission catalogue + role maps (code-first)
 │  ├─ article-access.ts      # per-article workflow authorization
-│  ├─ actions/               # server actions: articles, taxonomy, media, admin
+│  ├─ actions/               # server actions: articles, taxonomy, media, experiences, admin
+│  ├─ quiz.ts                # shared quiz scoring (client player + server verification)
 │  ├─ queries.ts             # all public-site data access
 │  ├─ settings.ts            # DB-backed settings + homepage config
 │  ├─ storage.ts             # storage adapter + file validation + dimensions

@@ -69,7 +69,22 @@ DRAFT ──submit──▶ PENDING REVIEW ──approve──▶ APPROVED ─�
 - **Authors** — public profiles: name, slug, bio, email, position, avatar, social links.
   Author pages (`/authors/[slug]`) list all published stories.
 
-## 7. Homepage configuration
+## 6. Microblogs, Playground, Events, Videos
+
+- **Quick Reads** — microblog editor: title, cover, description, category/author and ordered
+  **slides** (title, body, image). Add, remove and reorder slides; publish/unpublish; the public
+  page renders a swipeable slide viewer.
+- **Playground** — quiz builder: pick **Personality** (each answer maps to a result key; the tally
+  wins) or **Knowledge** (mark correct answers; results keyed by minimum score). Add up to 15
+  questions and 8 results with images; publish/unpublish. Player answers are re-verified and
+  recorded server-side (`QuizAttempt`), powering the "plays" counters.
+- **What's On** — events with type (concert/festival/movie/cultural), start & end times, venue,
+  location and an external ticket URL. Publish or unpublish; upcoming events surface on the
+  homepage rail and `/events`.
+- **Watch This** — videos with a YouTube URL (embeds on `/watch/[slug]`) **or** an external
+  TikTok/Instagram link, thumbnail from the media library, category and featured flag.
+
+## 8. Homepage configuration
 
 `/admin/homepage` gives editors direct control of the public homepage:
 
@@ -78,7 +93,11 @@ DRAFT ──submit──▶ PENDING REVIEW ──approve──▶ APPROVED ─�
 - **Trending ticker** — ordered list of trending links (falls back to engagement data).
 - **Popular this week** — optional curation over the automatic top-5 by views.
 - **Category sections** — pick and order the homepage category blocks.
-- **Latest feed size**.
+- **Quick Reads carousel** — pick and order microblogs.
+- **Playground picks** — quizzes shown on the homepage.
+- **What's On picks** — events shown on the homepage rail.
+- **Watch This picks** — videos shown on the homepage rail.
+- **Feed size**.
 
 Save → the public homepage updates within seconds (revalidation). Empty selections always
 fall back to sensible automatic behavior (latest featured / most viewed), so the homepage is

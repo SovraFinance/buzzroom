@@ -354,3 +354,119 @@ export async function getTrendingTickerItems(): Promise<Array<{ label: string; h
   for (const a of trending) items.push({ label: a.title, href: `/article/${a.slug}`, kind: "article" });
   return items;
 }
+
+// ---------------------------------------------------------------------------
+// Microblogs (Quick Reads)
+// ---------------------------------------------------------------------------
+
+const MICROBLOG_INCLUDE = {
+  author: true,
+  category: true,
+  cover: true,
+  slides: { orderBy: { order: "asc" as const } },
+} satisfies Prisma.MicroblogInclude;
+
+export type MicroblogCard = Prisma.MicroblogGetPayload<{ include: typeof MICROBLOG_INCLUDE }>;
+
+export function microblogWhere(): Prisma.MicroblogWhereInput {
+  return { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null };
+}
+
+export async function listMicroblogs(limit = 12, excludeIds?: string[]): Promise<MicroblogCard[]> {
+  return prisma.microblog.findMany({
+    where: { ...microblogWhere(), ...(excludeIds?.length ? { id: { notIn: excludeIds } } : {}) },
+    include: MICROBLOG_INCLUDE,
+    orderBy: [{ publishedAt: "desc" }],
+    take: limit,
+  });
+}
+
+export async function getMicroblogBySlug(slug: string): Promise<MicroblogCard | null> {
+  return prisma.microblog.findFirst({ where: { slug, ...microblogWhere() }, include: MICROBLOG_INCLUDE });
+}
+
+export async function getMicroblogById(id: string) {
+  return prisma.microblog.findUnique({ where: { id }, include: MICROBLOG_INCLUDE });
+}
+
+// ---------------------------------------------------------------------------
+// Quizzes (Playground)
+// ---------------------------------------------------------------------------
+
+const QUIZ_INCLUDE = {
+  questions: { orderBy: { order: "asc" as const }, include: { answers: { orderBy: { order: "asc" as const } } } },
+  results: { orderBy: { order: "asc" as const }, include: { image: true } },
+} satisfies Prisma.QuizInclude;
+
+export type QuizFull = Prisma.QuizGetPayload<{ include: typeof QUIZ_INCLUDE }>;
+
+export function quizWhere(): Prisma.QuizWhereInput {
+  return { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null };
+}
+
+export async function listQuizzes(limit = 12): Promise<QuizFull[]> {
+  return prisma.quiz.findMany({
+    where: quizWhere(),
+    include: { ...QUIZ_INCLUDE, _count: { select: { attempts: true } } },
+    orderBy: [{ publishedAt: "desc" }],
+    take: limit,
+  }) as unknown as Promise<QuizFull[]>;
+}
+
+export async function getQuizBySlug(slug: string): Promise<QuizFull | null> {
+  return prisma.quiz.findFirst({ where: { slug, ...quizWhere() }, include: QUIZ_INCLUDE });
+}
+
+export async function getQuizById(id: string) {
+  return prisma.quiz.findUnique({ where: { id }, include: QUIZ_INCLUDE });
+}
+
+// ---------------------------------------------------------------------------
+// Events (What's On)
+// ---------------------------------------------------------------------------
+
+const EVENT_INCLUDE = { cover: true } satisfies Prisma.EventInclude;
+export type EventCard = Prisma.EventGetPayload<{ include: typeof EVENT_INCLUDE }>;
+
+export function eventWhere(): Prisma.EventWhereInput {
+  return { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null };
+}
+
+export async function listEvents(opts: { limit?: number; upcoming?: boolean; featuredFirst?: boolean } = {}) {
+  const where: Prisma.EventWhereInput = { ...eventWhere() };
+  if (opts.upcoming) where.startsAt = { gte: new Date(Date.now() - 6 * 3600_000) };
+  return prisma.event.findMany({
+    where,
+    include: EVENT_INCLUDE,
+    orderBy: opts.upcoming ? { startsAt: "asc" } : [{ isFeatured: "desc" }, { startsAt: "desc" }],
+    take: opts.limit ?? 12,
+  });
+}
+
+export async function getEventBySlug(slug: string): Promise<EventCard | null> {
+  return prisma.event.findFirst({ where: { slug, ...eventWhere() }, include: EVENT_INCLUDE });
+}
+
+// ---------------------------------------------------------------------------
+// Videos (Watch This)
+// ---------------------------------------------------------------------------
+
+const VIDEO_INCLUDE = { category: true, thumbnail: true } satisfies Prisma.VideoInclude;
+export type VideoCard = Prisma.VideoGetPayload<{ include: typeof VIDEO_INCLUDE }>;
+
+export function videoWhere(): Prisma.VideoWhereInput {
+  return { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null };
+}
+
+export async function listVideos(limit = 12, opts: { featuredFirst?: boolean; categoryId?: string } = {}) {
+  return prisma.video.findMany({
+    where: { ...videoWhere(), ...(opts.categoryId ? { categoryId: opts.categoryId } : {}) },
+    include: VIDEO_INCLUDE,
+    orderBy: opts.featuredFirst ? [{ isFeatured: "desc" }, { publishedAt: "desc" }] : { publishedAt: "desc" },
+    take: limit,
+  });
+}
+
+export async function getVideoBySlug(slug: string): Promise<VideoCard | null> {
+  return prisma.video.findFirst({ where: { slug, ...videoWhere() }, include: VIDEO_INCLUDE });
+}

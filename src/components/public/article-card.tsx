@@ -45,7 +45,7 @@ export function MetaLine({
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted", className)}>
       {showAuthor && author && (
-        <Link href={`/authors/${author.slug}`} className="font-semibold text-fg hover:text-accent">
+        <Link href={`/author/${author.slug}`} className="font-semibold text-fg hover:text-accent">
           {author.name}
         </Link>
       )}

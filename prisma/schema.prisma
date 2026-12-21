@@ -23,6 +23,19 @@ enum ArticleStatus {
   ARCHIVED
 }
 
+enum QuizKind {
+  PERSONALITY
+  KNOWLEDGE
+}
+
+enum EventKind {
+  CONCERT
+  FESTIVAL
+  MOVIE
+  CULTURAL
+  OTHER
+}
+
 enum UserRole {
   SUPER_ADMIN
   ADMIN
@@ -188,7 +201,7 @@ model Category {
   name           String
   slug           String    @unique
   description    String?
-  color          String    @default("#FF5A36") // accent hex
+  color          String    @default("#7657FF") // accent hex
   icon           String? // lucide icon key
   displayOrder   Int       @default(0)
   isActive       Boolean   @default(true)
@@ -198,6 +211,8 @@ model Category {
   seoTitle       String?
   seoDescription String?
   articles       Article[]
+  microblogs     Microblog[]
+  videos         Video[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -243,6 +258,7 @@ model Author {
   user        User? @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId      String? @unique
   articles    Article[]
+  microblogs  Microblog[]
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -288,6 +304,13 @@ model MediaAsset {
   articlesSocial Article[]   @relation("ArticleSocialImage")
   categoryImages Category[]   @relation("CategoryImage")
   authorAvatars  Author[]     @relation("AuthorAvatar")
+  microblogCovers Microblog[] @relation("MicroblogCover")
+  microblogSocial Microblog[] @relation("MicroblogSocial")
+  slideMedia      MicroblogSlide[] @relation("SlideMedia")
+  quizCovers      Quiz[]      @relation("QuizCover")
+  quizResultImages QuizResult[] @relation("QuizResultImage")
+  eventCovers     Event[]     @relation("EventCover")
+  videoThumbnails Video[]     @relation("VideoThumbnail")
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   deletedAt    DateTime?
@@ -311,7 +334,11 @@ model HomepageConfiguration {
   //   breakingArticleIds: string[]
   //   trendingArticleIds: string[]
   //   popularOverrideIds: string[]
-  //   categorySlugs: string[] // ordered homepage category sections
+  //   categorySlugs: string[]
+  //   microblogIds: string[]
+  //   quizIds: string[]
+  //   eventIds: string[]
+  //   videoIds: string[]
   //   latestLimit: number
   // }
   data      Json
@@ -320,6 +347,186 @@ model HomepageConfiguration {
   updatedAt DateTime @updatedAt
 
   @@map("homepage_configuration")
+}
+
+// ---------------------------------------------------------------------------
+// Experiences: microblogs, quizzes, events, videos
+// ---------------------------------------------------------------------------
+
+model Microblog {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  description    String?
+  cover          MediaAsset?   @relation("MicroblogCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  coverMediaId   String?
+  socialImage    MediaAsset?   @relation("MicroblogSocial", fields: [socialMediaId], references: [id], onDelete: SetNull)
+  socialMediaId  String?
+  seoTitle       String?
+  seoDescription String?
+  status         ArticleStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  publishedAt    DateTime?
+  author         Author?       @relation(fields: [authorId], references: [id])
+  authorId       String?
+  category       Category?     @relation(fields: [categoryId], references: [id])
+  categoryId     String?
+  slides         MicroblogSlide[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([deletedAt])
+  @@map("microblogs")
+}
+
+model MicroblogSlide {
+  id          String    @id @default(cuid())
+  microblog   Microblog @relation(fields: [microblogId], references: [id], onDelete: Cascade)
+  microblogId String
+  order       Int
+  title       String?
+  body        String    @default("")
+  media       MediaAsset? @relation("SlideMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  mediaId     String?
+
+  @@index([microblogId, order])
+  @@map("microblog_slides")
+}
+
+model Quiz {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  description    String?
+  kind           QuizKind      @default(PERSONALITY)
+  cover          MediaAsset?   @relation("QuizCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  coverMediaId   String?
+  seoTitle       String?
+  seoDescription String?
+  status         ArticleStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  publishedAt    DateTime?
+  questions      QuizQuestion[]
+  results        QuizResult[]
+  attempts       QuizAttempt[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([deletedAt])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id        String      @id @default(cuid())
+  quiz      Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId    String
+  order     Int
+  prompt    String
+  answers   QuizAnswer[]
+
+  @@index([quizId, order])
+  @@map("quiz_questions")
+}
+
+model QuizAnswer {
+  id         String       @id @default(cuid())
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId String
+  order      Int
+  text       String
+  isCorrect  Boolean      @default(false)
+  result     QuizResult?  @relation("AnswerResult", fields: [resultId], references: [id], onDelete: SetNull)
+  resultId   String?
+
+  @@index([questionId, order])
+  @@index([resultId])
+  @@map("quiz_answers")
+}
+
+model QuizResult {
+  id          String   @id @default(cuid())
+  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId      String
+  order       Int
+  title       String
+  description String   @default("")
+  image       MediaAsset? @relation("QuizResultImage", fields: [imageId], references: [id], onDelete: SetNull)
+  imageId     String?
+  minScore    Int? // knowledge quizzes: lowest score that yields this result
+  attempts    QuizAttempt[]
+  answers     QuizAnswer[] @relation("AnswerResult")
+
+  @@index([quizId, order])
+  @@index([quizId, minScore])
+  @@map("quiz_results")
+}
+
+model QuizAttempt {
+  id        String      @id @default(cuid())
+  quiz      Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId    String
+  result    QuizResult? @relation(fields: [resultId], references: [id], onDelete: SetNull)
+  resultId  String?
+  score     Int         @default(0)
+  total     Int         @default(0)
+  createdAt DateTime    @default(now())
+
+  @@index([quizId, createdAt(sort: Desc)])
+  @@map("quiz_attempts")
+}
+
+model Event {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  description    String?
+  cover          MediaAsset?   @relation("EventCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  coverMediaId   String?
+  kind           EventKind     @default(OTHER)
+  startsAt       DateTime
+  endsAt         DateTime?
+  venue          String?
+  location       String?
+  ticketUrl      String?
+  status         ArticleStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  @@index([startsAt])
+  @@index([status, startsAt])
+  @@index([deletedAt])
+  @@map("events")
+}
+
+model Video {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  description    String?
+  youtubeId      String?
+  externalUrl    String? // TikTok / Instagram / other social video links
+  thumbnail      MediaAsset?   @relation("VideoThumbnail", fields: [thumbnailMediaId], references: [id], onDelete: SetNull)
+  thumbnailMediaId String?
+  category       Category?     @relation(fields: [categoryId], references: [id])
+  categoryId     String?
+  status         ArticleStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId])
+  @@index([deletedAt])
+  @@map("videos")
 }
 
 // ---------------------------------------------------------------------------

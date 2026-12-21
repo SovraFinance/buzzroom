@@ -151,6 +151,10 @@ export const homepageConfigSchema = z.object({
   trendingArticleIds: z.array(z.string()).max(10).default([]),
   popularOverrideIds: z.array(z.string()).max(6).default([]),
   categorySlugs: z.array(z.string()).max(8).default([]),
+  microblogIds: z.array(z.string()).max(8).default([]),
+  quizIds: z.array(z.string()).max(4).default([]),
+  eventIds: z.array(z.string()).max(6).default([]),
+  videoIds: z.array(z.string()).max(8).default([]),
   latestLimit: z.coerce.number().int().min(6).max(30).default(12),
 });
 
@@ -197,6 +201,123 @@ export const reviewSchema = z.object({
 export const statusSchema = z.enum(ARTICLE_STATUSES as unknown as [string, ...string[]]);
 export const roleSchema = z.enum(USER_ROLES as [string, ...string[]]);
 export const permissionKeySchema = z.enum(PERMISSION_KEYS as [string, ...string[]]);
+
+export const microblogSchema = z.object({
+  title: z.string().trim().min(2, "Title is required").max(140),
+  slug: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug")
+    .optional()
+    .or(z.literal("")),
+  description: z.string().trim().max(600).optional().nullable(),
+  coverMediaId: z.string().trim().optional().nullable(),
+  socialMediaId: z.string().trim().optional().nullable(),
+  seoTitle: z.string().trim().max(70).optional().nullable(),
+  seoDescription: z.string().trim().max(200).optional().nullable(),
+  categoryId: z.string().trim().optional().nullable(),
+  authorId: z.string().trim().optional().nullable(),
+  isFeatured: z.boolean().default(false),
+  slides: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        title: z.string().trim().max(120).optional().nullable(),
+        body: z.string().trim().max(1200).default(""),
+        mediaId: z.string().trim().optional().nullable(),
+      }),
+    )
+    .max(12)
+    .default([]),
+});
+
+export const quizSchema = z.object({
+  title: z.string().trim().min(2, "Title is required").max(140),
+  slug: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug")
+    .optional()
+    .or(z.literal("")),
+  description: z.string().trim().max(600).optional().nullable(),
+  kind: z.enum(["PERSONALITY", "KNOWLEDGE"]),
+  coverMediaId: z.string().trim().optional().nullable(),
+  seoTitle: z.string().trim().max(70).optional().nullable(),
+  seoDescription: z.string().trim().max(200).optional().nullable(),
+  isFeatured: z.boolean().default(false),
+  questions: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        prompt: z.string().trim().min(2).max(300),
+        answers: z
+          .array(
+            z.object({
+              id: z.string().optional(),
+              text: z.string().trim().min(1).max(160),
+              isCorrect: z.boolean().default(false),
+              resultKey: z.string().optional().nullable(), // client-side stable key; server maps to result id
+            }),
+          )
+          .min(2)
+          .max(6),
+      }),
+    )
+    .min(1)
+    .max(15),
+  results: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        key: z.string().trim().min(1).max(40), // stable key used by answers; server maps to created result id
+        title: z.string().trim().min(1).max(140),
+        description: z.string().trim().max(600).default(""),
+        imageMediaId: z.string().trim().optional().nullable(),
+        minScore: z.coerce.number().int().min(0).max(999).optional().nullable(),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+
+export const eventSchema = z.object({
+  title: z.string().trim().min(2, "Title is required").max(160),
+  slug: z
+    .string()
+    .trim()
+    .max(110)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug")
+    .optional()
+    .or(z.literal("")),
+  description: z.string().trim().max(4000).optional().nullable(),
+  coverMediaId: z.string().trim().optional().nullable(),
+  kind: z.enum(["CONCERT", "FESTIVAL", "MOVIE", "CULTURAL", "OTHER"]),
+  startsAt: z.coerce.date(),
+  endsAt: z.coerce.date().optional().nullable(),
+  venue: z.string().trim().max(160).optional().nullable(),
+  location: z.string().trim().max(160).optional().nullable(),
+  ticketUrl: z.string().trim().url().max(400).optional().nullable().or(z.literal("")),
+  isFeatured: z.boolean().default(false),
+});
+
+export const videoSchema = z.object({
+  title: z.string().trim().min(2, "Title is required").max(160),
+  slug: z
+    .string()
+    .trim()
+    .max(110)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug")
+    .optional()
+    .or(z.literal("")),
+  description: z.string().trim().max(2000).optional().nullable(),
+  youtubeUrl: z.string().trim().max(400).optional().or(z.literal("")),
+  externalUrl: z.string().trim().max(400).optional().or(z.literal("")),
+  thumbnailMediaId: z.string().trim().optional().nullable(),
+  categoryId: z.string().trim().optional().nullable(),
+  isFeatured: z.boolean().default(false),
+});
 
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),

@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 /**
- * BUZZROOM seed — demo content for the public site + CMS.
- * All articles, authors, quotes and statistics are FICTIONAL sample material
- * created for demonstration purposes.
+ * BUZZROOM v2 seed — demo content for the public site + BUZZROOM STUDIO CMS.
+ * All articles, authors, quizzes, events and statistics are FICTIONAL sample
+ * material created for demonstration purposes.
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -16,6 +16,7 @@ const prisma = new PrismaClient();
 
 const SEED_ARTICLES_DIR = path.resolve(__dirname, "../storage/seed/articles");
 const SEED_AVATARS_DIR = path.resolve(__dirname, "../storage/seed/avatars");
+const SEED_EXPERIENCE_DIR = path.resolve(__dirname, "../storage/seed/experience");
 const UPLOADS_DIR = path.resolve(process.env.MEDIA_STORAGE_DIR ?? path.join(__dirname, "../storage/uploads"));
 
 // ---------------------------------------------------------------------------
@@ -29,7 +30,7 @@ function uid(prefix: string): string {
 }
 
 function slugify(input: string): string {
-  return input.toLowerCase().replace(/['"–—]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  return input.toLowerCase().replace(/['"–—]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 90);
 }
 
 function daysAgo(n: number): Date {
@@ -38,47 +39,77 @@ function daysAgo(n: number): Date {
 function daysFromNow(n: number): Date {
   return new Date(Date.now() + n * 24 * 3600 * 1000);
 }
+function hoursFromNow(n: number): Date {
+  return new Date(Date.now() + n * 3600 * 1000);
+}
 
-async function importSeedImage(kind: "IMAGE", dir: string, filename: string): Promise<{ id: string; originalName: string }> {
+async function importSeedImage(dir: string, filename: string): Promise<string> {
   const id = uid("media");
-  const originalName = filename;
-  const yyyy = "2026";
-  const mm = "01";
-  const storageKey = `${yyyy}/${mm}/${id}-${filename}`;
-  const source = path.join(dir, filename);
+  const storageKey = `2026/01/${id}-${filename}`;
   try {
-    const buffer = await fs.readFile(source);
+    const buffer = await fs.readFile(path.join(dir, filename));
     const target = path.join(UPLOADS_DIR, storageKey);
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.writeFile(target, buffer);
     await prisma.mediaAsset.create({
       data: {
         id,
-        kind,
+        kind: "IMAGE",
         mimeType: filename.endsWith(".jpg") || filename.endsWith(".jpeg") ? "image/jpeg" : "image/png",
         size: buffer.length,
-        width: 1600,
-        height: 1067,
-        originalName,
+        width: 1400,
+        height: 933,
+        originalName: filename,
         storageKey,
+        alt: "Fictional demonstration photography for BUZZROOM demo content",
       },
     });
-    return { id, originalName };
-  } catch (error) {
+    return id;
+  } catch {
     console.warn(`  ! missing seed image ${filename} — skipped`);
-    return { id: "", originalName };
+    return "";
   }
 }
-
-// ---------------------------------------------------------------------------
-// content builders (fictional editorial copy)
-// ---------------------------------------------------------------------------
 
 const p = (...paragraphs: string[]) => paragraphs.map((t) => `<p>${t}</p>`).join("");
 const h2 = (t: string) => `<h2>${t}</h2>`;
 const h3 = (t: string) => `<h3>${t}</h3>`;
 const quote = (t: string) => `<blockquote><p>${t}</p></blockquote>`;
 const ul = (...items: string[]) => `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+
+// ---------------------------------------------------------------------------
+// categories — v2 navigation order
+// ---------------------------------------------------------------------------
+
+const CATEGORIES = [
+  { name: "Entertainment", slug: "entertainment", color: "#7657FF", order: 1, description: "Movies, music, streaming and the fandoms that run the internet.", seoTitle: "Entertainment — movies, music and fandoms", seoDescription: "Movies, music, streaming and the fandoms that run the internet — decoded daily." },
+  { name: "Culture", slug: "culture", color: "#FF65B7", order: 2, description: "Fashion, aesthetics, identity and the micro-communities deciding what's next.", seoTitle: "Culture — fashion, aesthetics and identity", seoDescription: "Fashion, aesthetics, identity and the micro-communities deciding what's next." },
+  { name: "Lifestyle", slug: "lifestyle", color: "#00B39F", order: 3, description: "Food, travel, wellness and the rituals of living extremely online.", seoTitle: "Lifestyle — food, travel and wellness", seoDescription: "Food, travel, wellness and the rituals of living extremely online." },
+  { name: "Tech", slug: "tech", color: "#4263FF", order: 4, description: "AI, platforms, gadgets and the code rewiring daily life.", seoTitle: "Tech — AI, platforms and gadgets", seoDescription: "AI, platforms, gadgets and the code rewiring daily life." },
+  { name: "News", slug: "news", color: "#FF713D", order: 5, description: "Fast, verified reporting on the stories shaking the internet right now.", seoTitle: "News — breaking internet stories", seoDescription: "Fast, verified reporting on the stories shaking the internet right now." },
+  { name: "Music", slug: "music", color: "#D9FF57", order: 6, description: "Drops, tours, scenes and the songs your feed can't stop playing.", seoTitle: "Music — drops, tours and scenes", seoDescription: "Drops, tours, scenes and the songs your feed can't stop playing." },
+  { name: "Gaming", slug: "gaming", color: "#F2C94C", order: 7, description: "Esports, consoles, indie gems and the culture around the lobby.", seoTitle: "Gaming — esports, consoles and indie gems", seoDescription: "Esports, consoles, indie gems and the culture around the lobby." },
+];
+
+const TAGS = [
+  "AI", "creator economy", "streaming", "gaming", "esports", "fashion", "sneakers", "music",
+  "movies", "tv", "celebrity", "pop culture", "startups", "funding", "climate", "social media",
+  "virality", "coffee", "interiors", "marathon", "basketball", "fandom", "privacy", "web culture",
+  "nightlife", "food", "wellness", "skate",
+];
+
+const AUTHORS = [
+  { name: "Maya Reyes", email: "maya.reyes@buzzroom.test", position: "Editor-in-Chief", avatar: "author-1.jpg", bio: "Maya has covered internet culture for seven years and still cannot log off. She leads the BUZZROOM newsroom and writes the weekly flagship." },
+  { name: "Devon Carter", email: "devon.carter@buzzroom.test", position: "Senior Tech Reporter", avatar: "author-2.jpg", bio: "Devon covers AI, platforms and the gadgets promising to change everything. He owns more keyboards than he admits publicly." },
+  { name: "Lena Kowalski", email: "lena.kowalski@buzzroom.test", position: "Culture Editor", avatar: "author-3.jpg", bio: "Lena decodes aesthetics, fashion drops and the micro-communities that decide what is cool three months before you hear about it." },
+  { name: "Marco Silva", email: "marco.silva@buzzroom.test", position: "Gaming & Sports Writer", avatar: "author-4.jpg", bio: "Marco grew up on courts and in esports arenas. He writes about the athletes and fandoms turning play into internet native spectacle." },
+  { name: "Nico Bright", email: "nico.bright@buzzroom.test", position: "Staff Writer", avatar: "author-5.jpg", bio: "Nico writes about nightlife, streaming wars and whatever the algorithm coughs up next. Previously a meme archivist." },
+  { name: "Priya Nair", email: "priya.nair@buzzroom.test", position: "Business Editor", avatar: "author-6.jpg", bio: "Priya tracks the money moving through the creator economy, startup land and the weird new financial products nobody asked for." },
+];
+
+// ---------------------------------------------------------------------------
+// articles — fictional editorial content (categorySlug maps to v2 categories)
+// ---------------------------------------------------------------------------
 
 interface ArticleSeed {
   title: string;
@@ -90,55 +121,18 @@ interface ArticleSeed {
   image: string;
   imageCaption: string;
   content: string;
-  days: number; // published N days ago
+  days: number;
   views: number;
   featured?: boolean;
   breaking?: boolean;
 }
-
-// ---------------------------------------------------------------------------
-// categories
-// ---------------------------------------------------------------------------
-
-const CATEGORIES = [
-  { name: "News", slug: "news", color: "#FF5A36", order: 1, description: "Fast, verified reporting on the stories shaking the internet right now.", seoTitle: "News — breaking internet stories", seoDescription: "Fast, verified reporting on the stories shaking the internet right now." },
-  { name: "Tech", slug: "tech", color: "#3457FF", order: 2, description: "AI, gadgets, gaming and the platforms rewiring daily life.", seoTitle: "Tech — AI, gadgets and gaming", seoDescription: "Deep, readable takes on AI, gadgets, gaming and the platforms rewiring daily life." },
-  { name: "Business", slug: "business", color: "#00B39F", order: 3, description: "Startup land, the creator economy and money culture — decoded.", seoTitle: "Business — startups and the creator economy", seoDescription: "Startup land, the creator economy and money culture, decoded for humans." },
-  { name: "Entertainment", slug: "entertainment", color: "#B324C4", order: 4, description: "Movies, music, streaming and the fandoms that run the internet.", seoTitle: "Entertainment — streaming, music and fandoms", seoDescription: "Movies, music, streaming and the fandoms that run the internet." },
-  { name: "Culture", slug: "culture", color: "#F2C94C", order: 5, description: "Fashion, art, identity and the aesthetics moving through the feed.", seoTitle: "Culture — fashion, art and aesthetics", seoDescription: "Fashion, art, identity and the aesthetics moving through the feed." },
-  { name: "Lifestyle", slug: "lifestyle", color: "#30A46C", order: 6, description: "Food, travel, wellness and the rituals of living extremely online.", seoTitle: "Lifestyle — food, travel and wellness", seoDescription: "Food, travel, wellness and the rituals of living extremely online." },
-  { name: "Sports", slug: "sports", color: "#7C5CFF", order: 7, description: "Courts, pitches, esports arenas and the new golden age of fan culture.", seoTitle: "Sports — courts, pitches and esports", seoDescription: "Courts, pitches, esports arenas and the new golden age of fan culture." },
-];
-
-const TAGS = [
-  "AI", "creator economy", "streaming", "gaming", "esports", "fashion", "sneakers", "music",
-  "startups", "funding", "climate", "social media", "virality", "coffee", "interiors", "marathon",
-  "basketball", "fandom", "privacy", "web culture", "nightlife", "food", "wellness", "skate",
-];
-
-// ---------------------------------------------------------------------------
-// authors (fictional)
-// ---------------------------------------------------------------------------
-
-const AUTHORS = [
-  { name: "Maya Reyes", email: "maya.reyes@buzzroom.test", position: "Editor-in-Chief", avatar: "author-1.jpg", bio: "Maya has covered internet culture for seven years and still cannot log off. She leads the BUZZROOM newsroom and writes the weekly flagship." },
-  { name: "Devon Carter", email: "devon.carter@buzzroom.test", position: "Senior Tech Reporter", avatar: "author-2.jpg", bio: "Devon covers AI, platforms and the gadgets promising to change everything. He owns more keyboards than he admits publicly." },
-  { name: "Lena Kowalski", email: "lena.kowalski@buzzroom.test", position: "Culture Editor", avatar: "author-3.jpg", bio: "Lena decodes aesthetics, fashion drops and the micro-communities that decide what is cool three months before you hear about it." },
-  { name: "Marco Silva", email: "marco.silva@buzzroom.test", position: "Sports Writer", avatar: "author-4.jpg", bio: "Marco grew up on courts and in esports arenas. He writes about the athletes and fandoms turning sport into internet native spectacle." },
-  { name: "Nico Bright", email: "nico.bright@buzzroom.test", position: "Staff Writer", avatar: "author-5.jpg", bio: "Nico writes about nightlife, streaming wars and whatever the algorithm coughs up next. Previously a meme archivist." },
-  { name: "Priya Nair", email: "priya.nair@buzzroom.test", position: "Business Editor", avatar: "author-6.jpg", bio: "Priya tracks the money moving through the creator economy, startup land and the weird new financial products nobody asked for." },
-];
-
-// ---------------------------------------------------------------------------
-// articles — fictional editorial content
-// ---------------------------------------------------------------------------
 
 const ARTICLES: ArticleSeed[] = [
   {
     title: "Inside the 3 A.M. Festival Rave That Rewrote This Summer's Rulebook",
     subtitle: "How a scrappy collective turned an abandoned warehouse district into the loudest signal in music culture.",
     excerpt: "No headline act. No official lineup leak. Just a coordinates drop, 40,000 people and the most staged-genius chaos of the summer.",
-    categorySlug: "entertainment",
+    categorySlug: "music",
     authorIndex: 0,
     tags: ["music", "nightlife", "virality"],
     image: "hero-festival.jpg",
@@ -198,7 +192,7 @@ const ARTICLES: ArticleSeed[] = [
     excerpt: "Raffles are dead, bots are bored, and the resale premium has collapsed. Inside the reset of hype culture.",
     categorySlug: "culture",
     authorIndex: 2,
-    tags: ["fashion", "sneakers"],
+    tags: ["fashion", "sneakers", "pop culture"],
     image: "cover-sneakers.jpg",
     imageCaption: "Fictional product photography for a demo article.",
     content:
@@ -223,7 +217,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "The 200-Person Startup That Out-Streamed the Giants",
     subtitle: "No ads, no algorithm, no autoplay. The streaming service that grew by refusing to grow.",
     excerpt: "A fictional case study in doing the opposite of everything, profitably.",
-    categorySlug: "business",
+    categorySlug: "news",
     authorIndex: 5,
     tags: ["startups", "streaming"],
     image: "cover-founder.jpg",
@@ -245,13 +239,12 @@ const ARTICLES: ArticleSeed[] = [
       p("Fictional demonstration article — the company and figures are invented for this demo platform."),
     days: 4,
     views: 28950,
-    featured: true,
   },
   {
     title: "Esports' New Arena Sellout Proves the Crowd IS the Content",
     subtitle: "40,000 tickets in 11 minutes for a league most TV networks still can't pronounce.",
     excerpt: "The fandom flywheel, explained through a fictional championship weekend.",
-    categorySlug: "sports",
+    categorySlug: "gaming",
     authorIndex: 3,
     tags: ["esports", "gaming", "fandom"],
     image: "cover-gaming.jpg",
@@ -279,7 +272,7 @@ const ARTICLES: ArticleSeed[] = [
     excerpt: "How the streaming correction accidentally fixed the theatrical mid-budget film.",
     categorySlug: "entertainment",
     authorIndex: 4,
-    tags: ["streaming"],
+    tags: ["streaming", "movies", "tv"],
     image: "cover-cinema.jpg",
     imageCaption: "Fictional cinema photography — demo content.",
     content:
@@ -301,7 +294,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "Marathon Season Went Viral and City Streets Were Never Ready",
     subtitle: "Record applications, unexpected fashion moments, and the run clubs eating the weekend.",
     excerpt: "Inside the running boom that turned 26.2 miles into a social network.",
-    categorySlug: "sports",
+    categorySlug: "lifestyle",
     authorIndex: 3,
     tags: ["marathon", "wellness"],
     image: "cover-running.jpg",
@@ -327,7 +320,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "The Creator Studio Arms Race Is Over. The Kitchen Studio Won.",
     subtitle: "The most-watched production facility of the year is a converted apartment with one ring light.",
     excerpt: "A fictional economics lesson in why small, weird and cheap beat big, polished and expensive.",
-    categorySlug: "business",
+    categorySlug: "news",
     authorIndex: 5,
     tags: ["creator economy", "social media"],
     image: "cover-creator.jpg",
@@ -341,7 +334,7 @@ const ARTICLES: ArticleSeed[] = [
       ul(
         "Median production cost of top-100 fictional creator uploads: $140.",
         "Median studio production for equivalent reach: $9,000.",
-        "Retention is 2.3x higher on 'single take, single take' formats vs. edited promos.",
+        "Retention is 2.3x higher on 'single take' formats vs. edited promos.",
       ) +
       h3("The brands noticed") +
       p("Marketing budgets are quietly migrating from 'campaign shoots' to 'creator days' — one afternoon, one apartment, twelve months of content. The agencies that adapt fastest are the ones willing to show up with one camera and no script.") +
@@ -353,7 +346,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "Record Shop Culture Made The Strangest Comeback In Retail",
     subtitle: "Listening parties, crate culture and a generation buying physical music on purpose.",
     excerpt: "Vinyl outsold CDs for a fictional seventh straight year, and the shops are becoming venues.",
-    categorySlug: "culture",
+    categorySlug: "music",
     authorIndex: 2,
     tags: ["music"],
     image: "cover-vinyl.jpg",
@@ -475,9 +468,9 @@ const ARTICLES: ArticleSeed[] = [
     title: "Night Basketball Under Floodlights Is the City's Best Free Show",
     subtitle: "The midnight court scene, where the game is fast and the community is faster.",
     excerpt: "A fictional night at the courts that never sleep.",
-    categorySlug: "sports",
+    categorySlug: "entertainment",
     authorIndex: 3,
-    tags: ["basketball"],
+    tags: ["basketball", "pop culture"],
     image: "cover-basketball.jpg",
     imageCaption: "Fictional night-court photography — demo content.",
     content:
@@ -571,7 +564,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "The Office Came Back Wrong, So Companies Are Fixing the Floor Plan",
     subtitle: "Mandatory days produced empty desks. A fictional look at what's working now.",
     excerpt: "Purpose-based attendance beats day-based mandates, say the fictional workplace surveys.",
-    categorySlug: "business",
+    categorySlug: "news",
     authorIndex: 5,
     tags: ["startups"],
     image: "cover-office.jpg",
@@ -597,7 +590,7 @@ const ARTICLES: ArticleSeed[] = [
     excerpt: "Waiting lists, chemistry shortages and the improbable rebirth of the print.",
     categorySlug: "culture",
     authorIndex: 2,
-    tags: ["web culture"],
+    tags: ["web culture", "pop culture"],
     image: "cover-nightcity.jpg",
     imageCaption: "Fictional night photography — demo content.",
     content:
@@ -641,7 +634,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "Streaming's Music Discovery Problem Was Solved by a Group Chat",
     subtitle: "The fictional playlist app that grew by being deliberately unscalable.",
     excerpt: "Small, social, and weirdly effective.",
-    categorySlug: "entertainment",
+    categorySlug: "music",
     authorIndex: 4,
     tags: ["music", "streaming"],
     image: "cover-crowd.jpg",
@@ -711,10 +704,10 @@ const ARTICLES: ArticleSeed[] = [
     title: "The Court That Doubles as a Concert Venue",
     subtitle: "Multi-use sports architecture, explained through a fictional weekend.",
     excerpt: "Basketball by night, live shows by weekend, community by design.",
-    categorySlug: "sports",
+    categorySlug: "entertainment",
     authorIndex: 3,
     tags: ["basketball", "music"],
-    image: "cover-basketball.jpg",
+    image: "cover-court.jpg",
     imageCaption: "Fictional multi-use venue photography — demo content.",
     content:
       h2("Design for the double life") +
@@ -734,7 +727,7 @@ const ARTICLES: ArticleSeed[] = [
     title: "How a Meme About Meeting Notes Became a $4M SaaS",
     subtitle: "A fictional origin story of the internet's favorite joke-turned-product.",
     excerpt: "From shitpost to cash flow in eleven months.",
-    categorySlug: "business",
+    categorySlug: "tech",
     authorIndex: 5,
     tags: ["startups", "web culture"],
     image: "cover-womanwork.jpg",
@@ -754,6 +747,531 @@ const ARTICLES: ArticleSeed[] = [
     days: 25,
     views: 6800,
   },
+  // ---- v2 additions ----
+  {
+    title: "The Lightstick Economy: How Fandom Merch Became Infrastructure",
+    subtitle: "Bluetooth-synced lightsticks, fan-run light shows and a fictional $2B accessory market.",
+    excerpt: "Inside the gear that turns an arena into a single breathing organism.",
+    categorySlug: "music",
+    authorIndex: 2,
+    tags: ["music", "fandom", "celebrity"],
+    image: "cover-crowd.jpg",
+    imageCaption: "Fictional arena photography — demo content.",
+    content:
+      h2("The ocean has firmware now") +
+      p("Modern fandom lightsticks are computers: Bluetooth-synced to a show control system, color-coordinated per song, and — at the biggest fictional tours — responsive to the bass line. The accessory market around them is estimated, fictional-ly, at two billion dollars.") +
+      p("The lightstick is not merch. It is a ticket to participate in the show's lighting design.") +
+      quote("Your lightstick is your seat's voice. The show hears all of them.") +
+      h2("The secondary market nobody planned") +
+      ul(
+        "Limited-edition lightsticks resell above face value for years.",
+        "Fan-makers sell skins, straps and 'concert proof' cases.",
+        "Counterfeit sticks that sync incorrectly are a genuine scalpers' product.",
+      ) +
+      p("Fictional demonstration article — artists, markets and figures are invented for this demo platform."),
+    days: 2,
+    views: 15700,
+  },
+  {
+    title: "The Algorithm Is the New A&R: How Labels Scout From Sound Data",
+    subtitle: "Skip rates, duets and 3 a.m. saves — a fictional look at music's new talent pipeline.",
+    excerpt: "The demo tape died. The dashboard replaced it.",
+    categorySlug: "music",
+    authorIndex: 0,
+    tags: ["music", "social media"],
+    image: "event-headphones.jpg",
+    imageCaption: "Fictional listening photography — demo content.",
+    content:
+      h2("Scouting by spreadsheet") +
+      p("At three fictional record labels, talent scouts no longer open their inbox first. They open a dashboard: skip-rate curves, duet velocity, save-to-playlist conversion, and the most telling signal of all — plays between 2 and 4 a.m., when listeners choose music on purpose.") +
+      p("The pipeline is data-first, but the decision is stubbornly human. Executives describe the final step the same way: 'we play it in a room with ten strangers and watch their faces.'") +
+      quote("The data finds the spark. Humans still have to hear the fire.") +
+      h2("What the dashboard rewards") +
+      ul(
+        "Completion rate over view count — 60 seconds fully heard beats 10 million skipped.",
+        "Derivative content: sounds that generate other sounds.",
+        "Slow burns over spikes: charts that grow for 8 weeks, not 8 hours.",
+      ) +
+      p("Fictional demonstration article — labels, tools and figures are invented for this demo platform."),
+    days: 3,
+    views: 12200,
+  },
+  {
+    title: "The Rewatch Economy: Why Comfort TV Beat the Prestige Boom",
+    subtitle: "The most valuable show of the year aired fifteen years ago. A fictional analysis.",
+    excerpt: "Sitcom reruns are the new primetime, and the numbers are absurd.",
+    categorySlug: "entertainment",
+    authorIndex: 4,
+    tags: ["streaming", "tv", "pop culture"],
+    image: "cover-cinema.jpg",
+    imageCaption: "Fictional living-room viewing photography — demo content.",
+    content:
+      h2("The warm blanket metric") +
+      p("Streaming platforms discovered their most-watched title of the year was a fifteen-year-old sitcom. The fictional internal metric is called 'warm blanket hours': watch time that functions like a weighted blanket, played during dinners, laundry and bad Tuesdays.") +
+      p("Comfort TV doesn't trend. It never stops. And it costs almost nothing to keep on the shelf.") +
+      quote("New shows win the conversation. Old shows win the kitchen.") +
+      h2("Why the rewatch wins") +
+      ul(
+        "Zero discovery cost — you already know episode 12.",
+        "Background-able: dialogue survives distraction.",
+        "Comfort compounds: rewatch count is the real loyalty metric.",
+      ) +
+      h3("The acquisition spree") +
+      p("Three fictional platforms are bidding for classic-sitcom streaming rights at prices that would have been unthinkable in 2020. The lesson: libraries are the new blockbusters.") +
+      p("Fictional demonstration article — shows, platforms and figures are invented for this demo platform."),
+    days: 4,
+    views: 14600,
+  },
+  {
+    title: "From Fan-Fiction to Greenlight: The Pipeline Hollywood Finally Admits To",
+    subtitle: "Studios are optioning works that started as comment-section lore. A fictional investigation.",
+    excerpt: "The readers were the development executives all along.",
+    categorySlug: "entertainment",
+    authorIndex: 0,
+    tags: ["fandom", "movies", "celebrity"],
+    image: "micro-camera.jpg",
+    imageCaption: "Fictional fan-creator photography — demo content.",
+    content:
+      h2("The comment section is a writers' room") +
+      p("The most reliable development signal in fictional Hollywood right now is not a pitch meeting. It's a 40,000-word work of fan-fiction with 200,000 readers and a comment section that argues about character motivation with the intensity of a court trial.") +
+      p("Two studios this year optioned fictional web serials outright. The authors, all under 24, now have agents, writers' rooms and — the real badge — group chats with showrunners.") +
+      quote("The audience already workshopped it for free. We just had to listen.") +
+      h2("Why the pipeline works") +
+      ul(
+        "Pre-validated: the readership is a guaranteed opening-weekend core.",
+        "Pre-debugged: unpopular plotlines were voted out years ago.",
+        "Pre-marketed: every reader is a distribution node.",
+      ) +
+      h3("The catch") +
+      p("Fan communities can smell a cash-in instantly. The studios that succeed treat the original authors as showrunners, not licenses.") +
+      p("Fictional demonstration article — studios, works and figures are invented for this demo platform."),
+    days: 5,
+    views: 13800,
+  },
+  {
+    title: "The Gaming Café Comeback Nobody Saw Coming",
+    subtitle: "RGB-drenched lounges are selling out evening slots. A fictional report on the third place revival.",
+    excerpt: "Why Gen Z is leaving the solo setup to lose matches together in public.",
+    categorySlug: "gaming",
+    authorIndex: 3,
+    tags: ["gaming", "nightlife"],
+    image: "micro-arcade.jpg",
+    imageCaption: "Fictional gaming lounge photography — demo content.",
+    content:
+      h2("Log you can hear") +
+      p("The fictional numbers are disorienting: gaming café bookings up 140% in eighteen months, evening slots sold out by Wednesday, weekend tournaments with more spectators than players. The generation with the best home setups is paying to sit in someone else's chair.") +
+      p("The reason is not the hardware. It's the volume of the crowd when something insane happens on the big screen.") +
+      quote("You can't hear 40 people lose their minds over your clutch through a Discord call.") +
+      h2("What the new cafés get right") +
+      ul(
+        "The big screen shows ONE match, chosen by vote — event television logic.",
+        "Food that doesn't ruin keyboards.",
+        "Solo-friendly seating: come alone, leave in a lobby.",
+      ) +
+      p("Fictional demonstration article — venues, figures and quotes are invented for this demo platform."),
+    days: 6,
+    views: 11500,
+  },
+];
+
+// ---------------------------------------------------------------------------
+// microblogs — Quick Reads (fictional)
+// ---------------------------------------------------------------------------
+
+interface MicroblogSeed {
+  title: string;
+  description: string;
+  categorySlug: string;
+  authorIndex: number;
+  cover: string;
+  days: number;
+  featured?: boolean;
+  slides: Array<{ title?: string; body: string; media?: string }>;
+}
+
+const MICROBLOGS: MicroblogSeed[] = [
+  {
+    title: "POV: You Went Outside This Weekend",
+    description: "A field guide to touching grass, presented in three increasingly dramatic slides.",
+    categorySlug: "lifestyle",
+    authorIndex: 4,
+    cover: "micro-camera.jpg",
+    days: 2,
+    featured: true,
+    slides: [
+      { title: "Slide 1 — The Departure", body: "You put on real pants. This is already the biggest achievement of the week. The sun is suspiciously bright. Your group chat asks for proof." },
+      { title: "Slide 2 — The Event", body: "There is a line. There is always a line. You take a photo of the line, which somehow makes the line worth it. A stranger's dog becomes the best part of your day." },
+      { title: "Slide 3 — The Return", body: "You get home at 9 p.m. — ancient hours. You post one story. You close your phone with the deep satisfaction of someone who has, briefly, been outside. Fictional demo content." },
+    ],
+  },
+  {
+    title: "The Week in Memes, Explained by Someone Who Was There",
+    description: "Four moments your timeline metabolized at record speed. Fictional memes, real energy.",
+    categorySlug: "culture",
+    authorIndex: 4,
+    cover: "micro-phone.jpg",
+    days: 4,
+    slides: [
+      { title: "The Format of the Week", body: "It started with one screenshot, as these things do. By Tuesday there were variations in eleven languages. By Thursday, brands had ruined it, which is how you know it's over." },
+      { title: "The Comeback Award", body: "A 2014 meme returned from the dead and Gen Z adopted it like it never left. Vintage formats are the new vinyl." },
+      { title: "The Controversy", body: "Half the internet found it hilarious. The other half found it 'so 2022'. The quote-tweets were brutal. The meme survived on irony alone." },
+      { title: "The Legacy", body: "It will be referenced in group chats for six more days, then retire honorably. Fictional demo content — no real memes were harmed." },
+    ],
+  },
+  {
+    title: "5 Songs That Own This Month",
+    description: "A rapid-fire listening guide for your commute, your gym era and your 2 a.m. spiral.",
+    categorySlug: "music",
+    authorIndex: 0,
+    cover: "event-headphones.jpg",
+    days: 5,
+    featured: true,
+    slides: [
+      { title: "1. The Earworm", body: "Three chords, one hook, zero chance of escape. It has been stuck in the newsroom's head for nine days. Send help. (Fictional track.)" },
+      { title: "2. The Slow Burn", body: "Starts quiet, ends enormous. Best experienced with headphones on a night bus. The bridge is a religious experience." },
+      { title: "3. The Dance Floor Confession", body: "Lyrically devastating, sonically a party. Perfect for crying at 130 BPM. The fictional charts cannot decide which genre it belongs to." },
+      { title: "4. The Deep Cut", body: "Track four, twelve seconds in. The one the fandom insists is 'about' something. The artist stays silent, which means they're right." },
+      { title: "5. The Closer", body: "The song every DJ drops at exactly 1:40 a.m. You know the one. Demo content — the playlist is fictional, the feeling is real." },
+    ],
+  },
+  {
+    title: "Red Carpet, But Make It Chaos",
+    description: "The fictional season's most unhinged fashion moments, ranked by collective screaming.",
+    categorySlug: "culture",
+    authorIndex: 2,
+    cover: "cover-fashion.jpg",
+    days: 7,
+    slides: [
+      { title: "The Look That Broke the Feed", body: "One actor wore something structurally impossible. Structural engineers (unofficial, in the replies) are still debating its load-bearing capacity." },
+      { title: "The Understated Winner", body: "Amid the chaos, one clean silhouette silenced every stylist account simultaneously. Sometimes the flex is restraint." },
+      { title: "The Internet's Verdict", body: "The discourse lasted 48 hours, produced 12 think-pieces and one accidental feminist manifesto. Fictional celebrities, real energy. Demo content." },
+    ],
+  },
+  {
+    title: "Your Camera Roll Is a Time Capsule",
+    description: "Three slides on why Gen Z treats screenshots like archaeology.",
+    categorySlug: "tech",
+    authorIndex: 1,
+    cover: "micro-phone.jpg",
+    days: 9,
+    slides: [
+      { title: "The Strata", body: "Scroll down far enough and you hit the ancient layer: memes about a cancelled app, a screenshot of a convo with someone you no longer talk to, one blurry photo of a cat." },
+      { title: "The Artifact", body: "Everyone has one image they cannot explain and cannot delete. It functions as an emotional save point." },
+      { title: "The Archive", body: "Storage-full warnings are modern-day pressure to curate. We archive our lives in 12-second bursts. Fictional reflections, demo content." },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// quizzes — Playground (fictional)
+// ---------------------------------------------------------------------------
+
+interface QuizSeed {
+  title: string;
+  description: string;
+  kind: "PERSONALITY" | "KNOWLEDGE";
+  cover: string;
+  days: number;
+  featured?: boolean;
+  results: Array<{ key: string; title: string; description: string; minScore?: number; image?: string }>;
+  questions: Array<{ prompt: string; answers: Array<{ text: string; resultKey?: string; isCorrect?: boolean }> }>;
+}
+
+const QUIZZES: QuizSeed[] = [
+  {
+    title: "Which Internet Personality Matches Your Vibe?",
+    description: "Answer five extremely scientific questions and receive your official BUZZROOM online aura assignment.",
+    kind: "PERSONALITY",
+    cover: "cover-creator.jpg",
+    days: 3,
+    featured: true,
+    results: [
+      { key: "archivist", title: "The Meme Archivist", description: "You remember every format since 2016 and where it went wrong. Your camera roll is a museum. People come to YOU when a reference goes stale.", image: "micro-phone.jpg" },
+      { key: "maincharacter", title: "The Main Character", description: "Your life is a serialized show and your friends are the supporting cast. You narrate your own walks. The algorithm loves you and fears you.", image: "micro-camera.jpg" },
+      { key: "curator", title: "The Chill Curator", description: "Your playlist transitions are studied by professionals. You post twice a year and both posts go hard. Energy: low volume, high taste.", image: "event-headphones.jpg" },
+      { key: "gremlin", title: "The Chaos Gremlin", description: "You comment things that make 400 people block you and 4,000 people follow you. The group chat has a dedicated channel for your messages. Unbothered. Moisturized. Online.", image: "micro-arcade.jpg" },
+    ],
+    questions: [
+      { prompt: "It's 2 a.m. What are you actually doing?", answers: [
+        { text: "Scrolling a 47-part lore thread", resultKey: "archivist" },
+        { text: "Posting my third story of the night", resultKey: "maincharacter" },
+        { text: "Curating the perfect night playlist", resultKey: "curator" },
+        { text: "Replying 'who asked' to a brand account", resultKey: "gremlin" },
+      ] },
+      { prompt: "Your camera roll is mostly…", answers: [
+        { text: "Screenshots of things that stopped existing", resultKey: "archivist" },
+        { text: "Selfies with unreasonably good lighting", resultKey: "maincharacter" },
+        { text: "Aesthetic pics for future posts", resultKey: "curator" },
+        { text: "Evidence. Of what? Unclear.", resultKey: "gremlin" },
+      ] },
+      { prompt: "Pick a group chat role:", answers: [
+        { text: "The one who drops rare links", resultKey: "archivist" },
+        { text: "The one who starts the plans", resultKey: "maincharacter" },
+        { text: "The one who fixes everyone's music", resultKey: "curator" },
+        { text: "The one who gets muted", resultKey: "gremlin" },
+      ] },
+      { prompt: "A trend goes viral. You…", answers: [
+        { text: "Know it did this in 2019", resultKey: "archivist" },
+        { text: "Do it better than everyone", resultKey: "maincharacter" },
+        { text: "Wait for the hype to cool, then post mine", resultKey: "curator" },
+        { text: "Make the cursed version", resultKey: "gremlin" },
+      ] },
+      { prompt: "Your ideal follower count:", answers: [
+        { text: "Small circle who GET it", resultKey: "archivist" },
+        { text: "Big enough for a documentary", resultKey: "maincharacter" },
+        { text: "Silent lurkers, elite ratio", resultKey: "curator" },
+        { text: "Number irrelevant. Impact maximum.", resultKey: "gremlin" },
+      ] },
+    ],
+  },
+  {
+    title: "How Well Do You Know Pop Culture?",
+    description: "Five fictional questions about the fictional cultural moments BUZZROOM covered this year. No googling.",
+    kind: "KNOWLEDGE",
+    cover: "cover-cinema.jpg",
+    days: 5,
+    results: [
+      { key: "superfan", title: "Certified Superfan", description: "You have receipts. You remember quotes, dates and outfit details. BUZZROOM editors would hire you. Fictional trivia champion.", minScore: 5, image: "micro-stage.jpg" },
+      { key: "solid", title: "Solid Fan", description: "You know the big moments and most of the deep cuts. Respectable. Your group chat trusts your takes.", minScore: 3, image: "cover-cinema.jpg" },
+      { key: "casual", title: "Casual Scroller", description: "You catch the highlights between meetings. Half right is still a personality trait. The algorithm carries you gently.", minScore: 1, image: "micro-phone.jpg" },
+      { key: "grass", title: "Go Touch Grass", description: "You were offline this year and honestly? Healthy. Iconic, even. Read our annual recap and come back stronger.", minScore: 0, image: "micro-camera.jpg" },
+    ],
+    questions: [
+      { prompt: "Which collective staged the no-lineup festival BUZZROOM covered?", answers: [
+        { text: "ORBIT", isCorrect: true },
+        { text: "SIGNAL" },
+        { text: "ECHO" },
+        { text: "The Coordinates" },
+      ] },
+      { prompt: "In our fictional data, what is the most common 'warm blanket' show format?", answers: [
+        { text: "The classic sitcom rerun", isCorrect: true },
+        { text: "True crime docs" },
+        { text: "Cooking competitions" },
+        { text: "Prestige dramas" },
+      ] },
+      { prompt: "What replaced the sneaker raffle, according to BUZZROOM?", answers: [
+        { text: "Membership passes and open restocks", isCorrect: true },
+        { text: "Bigger raffles" },
+        { text: "Bots with better UX" },
+        { text: "Mystery boxes" },
+      ] },
+      { prompt: "Which metric do fictional labels value most for scouting?", answers: [
+        { text: "Completion rate — fully heard, not just played", isCorrect: true },
+        { text: "Total view count" },
+        { text: "Follower growth" },
+        { text: "Radio spins" },
+      ] },
+      { prompt: "What is the real product of an esports arena, per our report?", answers: [
+        { text: "The crowd itself", isCorrect: true },
+        { text: "The broadcast rights" },
+        { text: "The merch drop" },
+        { text: "The highlight reel" },
+      ] },
+    ],
+  },
+  {
+    title: "Which Movie Universe Belongs To You?",
+    description: "Five choices between impossible things. Receive the fictional universe where you secretly belong.",
+    kind: "PERSONALITY",
+    cover: "cover-ai.jpg",
+    days: 8,
+    results: [
+      { key: "cyber", title: "The Neon Cyber City", description: "Rain-slick streets, holographic billboards, a jacket with too many zippers. You thrive on noise, night markets and mild existential dread. Your universe has a soundtrack and it slaps.", image: "cover-ai.jpg" },
+      { key: "cozy", title: "The Cozy Fantasy Realm", description: "Small village, big library, one (1) friendly dragon. You value warm bread, handwritten maps and quests that end before dinner. Low stakes, high comfort.", image: "cover-interior.jpg" },
+      { key: "blockbuster", title: "The Blockbuster Action World", description: "Everything explodes in slow motion and somehow your hair stays perfect. You make decisions at 140 BPM and the camera always finds your best angle.", image: "cover-basketball.jpg" },
+      { key: "indie", title: "The Indie Coming-of-Age Town", description: "One diner, one summer, one mixtape. Your universe is filmed at golden hour and scored by a band nobody has heard of yet. Every feeling gets a montage.", image: "cover-skate.jpg" },
+    ],
+    questions: [
+      { prompt: "Pick your ride:", answers: [
+        { text: "Hoverbike with illegal mods", resultKey: "cyber" },
+        { text: "A bicycle that also flies, quietly", resultKey: "cozy" },
+        { text: "A car that is definitely rigged to explode", resultKey: "blockbuster" },
+        { text: "A skateboard, obviously", resultKey: "indie" },
+      ] },
+      { prompt: "Your soundtrack:", answers: [
+        { text: "Synthwave at unsafe volumes", resultKey: "cyber" },
+        { text: "Harp, lute, gentle drums", resultKey: "cozy" },
+        { text: "Orchestral hits every 11 seconds", resultKey: "blockbuster" },
+        { text: "Bedroom pop and passing traffic", resultKey: "indie" },
+      ] },
+      { prompt: "Your defining trait:", answers: [
+        { text: "Too curious for my own safety", resultKey: "cyber" },
+        { text: "Unreasonably good with animals", resultKey: "cozy" },
+        { text: "Main character in the chase scene", resultKey: "blockbuster" },
+        { text: "Feelings, beautifully lit", resultKey: "indie" },
+      ] },
+      { prompt: "Choose a plot:", answers: [
+        { text: "Uncover who is glitching the city", resultKey: "cyber" },
+        { text: "Return a lost ring to a mountain (gently)", resultKey: "cozy" },
+        { text: "Stop the heist by driving very fast", resultKey: "blockbuster" },
+        { text: "Survive one perfect summer", resultKey: "indie" },
+      ] },
+      { prompt: "Your ending:", answers: [
+        { text: "Ambiguous, with a sequel hook", resultKey: "cyber" },
+        { text: "A festival, everyone invited", resultKey: "cozy" },
+        { text: "Explosion, walking away in slow-mo", resultKey: "blockbuster" },
+        { text: "Train window, soft smile, credits", resultKey: "indie" },
+      ] },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// events — What's On (fictional)
+// ---------------------------------------------------------------------------
+
+interface EventSeed {
+  title: string;
+  description: string;
+  kind: "CONCERT" | "FESTIVAL" | "MOVIE" | "CULTURAL" | "OTHER";
+  cover: string;
+  inDays: number;
+  durationHours: number;
+  venue: string;
+  location: string;
+  ticketUrl?: string;
+  featured?: boolean;
+}
+
+const EVENTS: EventSeed[] = [
+  {
+    title: "Neon Skyline Festival 2027",
+    description: "Three stages, forty artists and the largest coordinated lightstick ocean on the fictional West Coast. BUZZROOM will be in the pit — say hi if your wristband is purple.",
+    kind: "FESTIVAL",
+    cover: "event-flags.jpg",
+    inDays: 41,
+    durationHours: 72,
+    venue: "Meadowlands Park",
+    location: "Jersey City, NJ",
+    ticketUrl: "https://tickets.buzzroom.test/neon-skyline",
+    featured: true,
+  },
+  {
+    title: "Midnight Circuit Tour — Opening Night",
+    description: "The fictional synth collective ORBIT kicks off its tour with a warehouse set that starts at 11:58 p.m. and ends when the sun argues back.",
+    kind: "CONCERT",
+    cover: "event-arena.jpg",
+    inDays: 25,
+    durationHours: 5,
+    venue: "Dock 7 Warehouse",
+    location: "Brooklyn, NY",
+    ticketUrl: "https://tickets.buzzroom.test/midnight-circuit",
+  },
+  {
+    title: "Premiere Night: 'Fictional Hearts'",
+    description: "The indie rom-com your feed has been quoting since the trailer. Red carpet from 6 p.m., premiere at 8, unhinged group-chat reactions immediately after.",
+    kind: "MOVIE",
+    cover: "event-lights.jpg",
+    inDays: 18,
+    durationHours: 4,
+    venue: "The Grand Cinema",
+    location: "Los Angeles, CA",
+    ticketUrl: "https://tickets.buzzroom.test/fictional-hearts",
+  },
+  {
+    title: "Analog Dreams Vinyl Fair",
+    description: "Sixty crates, four listening bars, one pressing plant doing live demos. Bring a tote bag and your strongest crate-digging elbows.",
+    kind: "CULTURAL",
+    cover: "event-guitar.jpg",
+    inDays: 33,
+    durationHours: 9,
+    venue: "Old Mill Hall",
+    location: "Portland, OR",
+  },
+  {
+    title: "Retro Arcade Championship: Finals",
+    description: "Sixteen finalists, three cabinets, one mysterious joystick legend from 1998. The bracket is fictional; the nerves are real.",
+    kind: "OTHER",
+    cover: "micro-arcade.jpg",
+    inDays: 12,
+    durationHours: 6,
+    venue: "Neon Lane Arcade",
+    location: "Austin, TX",
+    ticketUrl: "https://tickets.buzzroom.test/arcade-finals",
+  },
+];
+
+// ---------------------------------------------------------------------------
+// videos — Watch This (fictional editorial, real demo embeds)
+// ---------------------------------------------------------------------------
+
+interface VideoSeed {
+  title: string;
+  description: string;
+  categorySlug?: string;
+  youtubeId?: string;
+  externalUrl?: string;
+  thumbnail: string;
+  days: number;
+  featured?: boolean;
+}
+
+const VIDEOS: VideoSeed[] = [
+  {
+    title: "BUZZROOM Sessions: The 3 A.M. Set",
+    description: "Our fictional festival coverage, condensed into one edit: the coordinates drop, the silent thousand and the sunrise that ended it.",
+    categorySlug: "music",
+    youtubeId: "dQw4w9WgXcQ",
+    thumbnail: "watch-lights.jpg",
+    days: 1,
+    featured: true,
+  },
+  {
+    title: "Inside the Lightstick Orchestra",
+    description: "How 40,000 Bluetooth wristbands become one instrument. Shot entirely from inside the fictional arena crowd.",
+    categorySlug: "music",
+    youtubeId: "9bZkp7q19f0",
+    thumbnail: "watch-lights.jpg",
+    days: 3,
+  },
+  {
+    title: "Esports Fan Culture, Explained in 8 Minutes",
+    description: "The chants, the signs, the walk-outs shot by the crowd. A field guide to the fictional Vortex League finals.",
+    categorySlug: "gaming",
+    youtubeId: "kJQP7kiw5Fk",
+    thumbnail: "cover-gaming.jpg",
+    days: 5,
+  },
+  {
+    title: "Street Style: The Post-Drop Season",
+    description: "We asked eleven strangers to explain their outfit in one sentence. The sneakerverse delivered.",
+    categorySlug: "culture",
+    youtubeId: "OPf0YbXqDm0",
+    thumbnail: "cover-fashion.jpg",
+    days: 6,
+  },
+  {
+    title: "The Rewatch Economy — Video Essay",
+    description: "Why comfort TV beat the prestige boom, illustrated with entirely fictional numbers.",
+    categorySlug: "entertainment",
+    youtubeId: "fJ9rUzIMcZQ",
+    thumbnail: "cover-cinema.jpg",
+    days: 8,
+  },
+  {
+    title: "Studio Tour: The $140 Kitchen Setup",
+    description: "The most-watched production facility of the year, per our creator economy report. One ring light, zero excuses.",
+    categorySlug: "entertainment",
+    youtubeId: "JGwWNGJdvx8",
+    thumbnail: "cover-creator.jpg",
+    days: 10,
+  },
+  {
+    title: "POV Reels: Touch Grass Diary",
+    description: "Our short-form coverage of going outside. Watch it on TikTok — the comments are the real content.",
+    categorySlug: "lifestyle",
+    externalUrl: "https://www.tiktok.com/@buzzroom",
+    thumbnail: "micro-camera.jpg",
+    days: 4,
+  },
+  {
+    title: "Behind the Story: Climate March Field Report",
+    description: "How our fictional coverage team moved between the streets and the feed. Extended cut on Instagram.",
+    categorySlug: "news",
+    externalUrl: "https://www.instagram.com/buzzroom",
+    thumbnail: "cover-march.jpg",
+    days: 12,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -761,10 +1279,18 @@ const ARTICLES: ArticleSeed[] = [
 // ---------------------------------------------------------------------------
 
 async function main() {
-  console.log("Seeding BUZZROOM…");
+  console.log("Seeding BUZZROOM v2…");
 
-  // 1. wipe (idempotent reseeding)
   await prisma.$transaction([
+    prisma.quizAttempt.deleteMany(),
+    prisma.quizAnswer.deleteMany(),
+    prisma.quizQuestion.deleteMany(),
+    prisma.quizResult.deleteMany(),
+    prisma.quiz.deleteMany(),
+    prisma.microblogSlide.deleteMany(),
+    prisma.microblog.deleteMany(),
+    prisma.event.deleteMany(),
+    prisma.video.deleteMany(),
     prisma.auditLog.deleteMany(),
     prisma.articleTag.deleteMany(),
     prisma.articleRevision.deleteMany(),
@@ -784,14 +1310,13 @@ async function main() {
     prisma.permission.deleteMany(),
   ]);
 
-  // 2. roles + permissions
+  // roles + permissions
   console.log("→ roles & permissions");
   for (const [key, description] of Object.entries(PERMISSIONS)) {
     await prisma.permission.create({ data: { key, description } });
   }
-  const roleRows: Record<string, string> = {};
   for (const role of Object.keys(ROLE_PERMISSIONS)) {
-    const row = await prisma.role.create({
+    await prisma.role.create({
       data: {
         key: role as UserRole,
         label: role.replace("_", " "),
@@ -799,10 +1324,9 @@ async function main() {
         permissions: { connect: ROLE_PERMISSIONS[role as UserRole].map((k) => ({ key: k })) },
       },
     });
-    roleRows[role] = row.id;
   }
 
-  // 3. users
+  // users
   console.log("→ users");
   const demoUsers = [
     { email: "superadmin@buzzroom.test", name: "Ava Admin", role: "SUPER_ADMIN", password: "Admin!2026" },
@@ -826,40 +1350,49 @@ async function main() {
     users[u.email] = row.id;
   }
 
-  // 4. media folders + images
+  // media
   console.log("→ media library");
   const folderEditorial = await prisma.mediaFolder.create({ data: { name: "Editorial", slug: "editorial" } });
-  await prisma.mediaFolder.create({ data: { name: "Portraits", slug: "portraits" } });
+  const folderPortraits = await prisma.mediaFolder.create({ data: { name: "Portraits", slug: "portraits" } });
+  const folderExperience = await prisma.mediaFolder.create({ data: { name: "Experiences", slug: "experiences" } });
 
   const coverIds: Record<string, string> = {};
   const avatarIds: Record<string, string> = {};
   for (const file of await fs.readdir(SEED_ARTICLES_DIR)) {
     if (!/\.(jpe?g|png|webp|gif)$/i.test(file)) continue;
-    const asset = await importSeedImage("IMAGE", SEED_ARTICLES_DIR, file);
-    if (asset.id) {
-      coverIds[file] = asset.id;
-      await prisma.mediaAsset.update({ where: { id: asset.id }, data: { folderId: folderEditorial.id, alt: "Fictional demonstration photography for BUZZROOM demo content" } });
+    const id = await importSeedImage(SEED_ARTICLES_DIR, file);
+    if (id) {
+      coverIds[file] = id;
+      await prisma.mediaAsset.update({ where: { id }, data: { folderId: folderEditorial.id } });
+    }
+  }
+  for (const file of await fs.readdir(SEED_EXPERIENCE_DIR)) {
+    if (!/\.(jpe?g|png|webp)$/i.test(file)) continue;
+    const id = await importSeedImage(SEED_EXPERIENCE_DIR, file);
+    if (id) {
+      coverIds[file] = id;
+      await prisma.mediaAsset.update({ where: { id }, data: { folderId: folderExperience.id } });
     }
   }
   for (const file of await fs.readdir(SEED_AVATARS_DIR)) {
     if (!/\.(jpe?g|png|webp)$/i.test(file)) continue;
-    const asset = await importSeedImage("IMAGE", SEED_AVATARS_DIR, file);
-    if (asset.id) {
-      avatarIds[file] = asset.id;
-      await prisma.mediaAsset.update({ where: { id: asset.id }, data: { folderId: (await prisma.mediaFolder.findUnique({ where: { slug: "portraits" } }))!.id, alt: "Fictional staff portrait (demo)" } });
+    const id = await importSeedImage(SEED_AVATARS_DIR, file);
+    if (id) {
+      avatarIds[file] = id;
+      await prisma.mediaAsset.update({ where: { id }, data: { folderId: folderPortraits.id } });
     }
   }
 
-  // 5. categories
+  // categories
   console.log("→ categories");
   const CATEGORY_IMAGES: Record<string, string> = {
     news: "cover-city.jpg",
     tech: "cover-ai.jpg",
-    business: "cover-founder.jpg",
     entertainment: "cover-cinema.jpg",
     culture: "cover-fashion.jpg",
     lifestyle: "cover-interior.jpg",
-    sports: "cover-basketball.jpg",
+    music: "event-headphones.jpg",
+    gaming: "cover-gaming.jpg",
   };
   const categoryIds: Record<string, string> = {};
   for (const c of CATEGORIES) {
@@ -878,7 +1411,7 @@ async function main() {
     categoryIds[c.slug] = row.id;
   }
 
-  // 6. authors
+  // authors
   console.log("→ authors");
   const authorIds: string[] = [];
   for (const a of AUTHORS) {
@@ -899,19 +1432,18 @@ async function main() {
     authorIds.push(row.id);
   }
 
-  // 7. tags
+  // tags
   const tagIds: Record<string, string> = {};
   for (const t of TAGS) {
     const row = await prisma.tag.create({ data: { name: t, slug: slugify(t) } });
     tagIds[t] = row.id;
   }
 
-  // 8. articles
+  // articles
   console.log("→ articles");
-  const createdArticles: Array<{ id: string; slug: string; status: string; publishedAt: Date | null; title: string }> = [];
+  const createdArticles: Array<{ id: string; slug: string; title: string }> = [];
   for (const a of ARTICLES) {
-    const days = a.days;
-    const publishedAt = daysAgo(days);
+    const publishedAt = daysAgo(a.days);
     const row = await prisma.article.create({
       data: {
         title: a.title,
@@ -921,7 +1453,7 @@ async function main() {
         content: a.content,
         plainText: a.content.replace(/<[^>]+>/g, " "),
         readingTime: Math.max(2, Math.round(a.content.replace(/<[^>]+>/g, " ").split(/\s+/).length / 220)),
-        status: days > 20 ? "PUBLISHED" : "PUBLISHED",
+        status: "PUBLISHED",
         publishedAt,
         coverMediaId: coverIds[a.image] ?? null,
         coverCaption: a.imageCaption,
@@ -936,15 +1468,15 @@ async function main() {
         createdById: users["author@buzzroom.test"],
         updatedById: users["editor@buzzroom.test"],
         updatedContentAt: publishedAt,
-        createdAt: daysAgo(days + 2),
+        createdAt: daysAgo(a.days + 2),
         updatedAt: publishedAt,
-        tags: { create: a.tags.map((t) => ({ tagId: tagIds[t] })) },
+        tags: { create: a.tags.map((t) => ({ tagId: tagIds[t] })).filter((x) => x.tagId) },
       },
     });
-    createdArticles.push({ id: row.id, slug: row.slug, status: row.status, publishedAt: row.publishedAt, title: row.title });
+    createdArticles.push({ id: row.id, slug: row.slug, title: row.title });
   }
 
-  // A scheduled article (server-side scheduler demo)
+  // scheduled workflow demo
   await prisma.article.create({
     data: {
       title: "The Weekend Preview: Five Events Your Feed Will Talk About Monday",
@@ -963,7 +1495,7 @@ async function main() {
     },
   });
 
-  // Draft + pending review examples for the CMS demo
+  // workflow demos
   await prisma.article.create({
     data: {
       title: "Draft: The Honest Guide to Quitting Your Feed for a Week",
@@ -998,7 +1530,157 @@ async function main() {
     },
   });
 
-  // 9. homepage configuration
+  // microblogs
+  console.log("→ microblogs");
+  const createdMicroblogs: string[] = [];
+  for (const m of MICROBLOGS) {
+    const publishedAt = daysAgo(m.days);
+    const row = await prisma.microblog.create({
+      data: {
+        title: m.title,
+        slug: slugify(m.title),
+        description: m.description,
+        coverMediaId: coverIds[m.cover] ?? null,
+        socialMediaId: coverIds[m.cover] ?? null,
+        seoTitle: m.title.slice(0, 70),
+        seoDescription: m.description?.slice(0, 200) ?? null,
+        status: "PUBLISHED",
+        isFeatured: Boolean(m.featured),
+        publishedAt,
+        authorId: authorIds[m.authorIndex],
+        categoryId: categoryIds[m.categorySlug],
+        createdAt: daysAgo(m.days + 1),
+        updatedAt: publishedAt,
+        slides: {
+          create: m.slides.map((s, i) => ({
+            order: i,
+            title: s.title ?? null,
+            body: s.body,
+            mediaId: s.media ? coverIds[s.media] ?? null : null,
+          })),
+        },
+      },
+    });
+    createdMicroblogs.push(row.id);
+  }
+
+  // quizzes
+  console.log("→ quizzes");
+  const createdQuizzes: string[] = [];
+  for (const q of QUIZZES) {
+    const publishedAt = daysAgo(q.days);
+    const quiz = await prisma.quiz.create({
+      data: {
+        title: q.title,
+        slug: slugify(q.title),
+        description: q.description,
+        kind: q.kind,
+        coverMediaId: coverIds[q.cover] ?? null,
+        seoTitle: q.title.slice(0, 70),
+        seoDescription: q.description?.slice(0, 200) ?? null,
+        status: "PUBLISHED",
+        isFeatured: Boolean(q.featured),
+        publishedAt,
+        createdAt: daysAgo(q.days + 1),
+        updatedAt: publishedAt,
+        results: {
+          create: q.results.map((r, i) => ({
+            order: i,
+            title: r.title,
+            description: r.description,
+            imageId: r.image ? coverIds[r.image] ?? null : null,
+            minScore: q.kind === "KNOWLEDGE" ? (r.minScore ?? 0) : null,
+          })),
+        },
+        questions: {
+          create: q.questions.map((question, qi) => ({
+            order: qi,
+            prompt: question.prompt,
+          })),
+        },
+      },
+      include: { questions: { orderBy: { order: "asc" } }, results: { orderBy: { order: "asc" } } },
+    });
+
+    // map answer resultKey → created result ids by order
+    const resultIdByKey = new Map(q.results.map((r, i) => [r.key, quiz.results[i]?.id]));
+    for (const [qi, question] of q.questions.entries()) {
+      const questionRow = quiz.questions[qi];
+      await prisma.quizAnswer.createMany({
+        data: question.answers.map((ans, ai) => ({
+          questionId: questionRow.id,
+          order: ai,
+          text: ans.text,
+          isCorrect: Boolean(ans.isCorrect),
+          resultId: ans.resultKey ? resultIdByKey.get(ans.resultKey) ?? null : null,
+        })),
+      });
+    }
+
+    // fictional attempt counts for social proof
+    const totalAttempts = 400 + Math.floor(Math.random() * 1200);
+    for (let i = 0; i < Math.min(30, totalAttempts); i++) {
+      const result = quiz.results[i % quiz.results.length];
+      await prisma.quizAttempt.create({
+        data: {
+          quizId: quiz.id,
+          resultId: result.id,
+          score: q.kind === "KNOWLEDGE" ? (result.minScore ?? 3) : 3,
+          total: q.questions.length,
+          createdAt: daysAgo(Math.random() * q.days),
+        },
+      });
+    }
+    createdQuizzes.push(quiz.id);
+  }
+
+  // events
+  console.log("→ events");
+  const createdEvents: string[] = [];
+  for (const e of EVENTS) {
+    const startsAt = hoursFromNow(e.inDays * 24);
+    const row = await prisma.event.create({
+      data: {
+        title: e.title,
+        slug: slugify(e.title),
+        description: e.description,
+        coverMediaId: coverIds[e.cover] ?? null,
+        kind: e.kind,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + e.durationHours * 3600_000),
+        venue: e.venue,
+        location: e.location,
+        ticketUrl: e.ticketUrl ?? null,
+        status: "PUBLISHED",
+        isFeatured: Boolean(e.featured),
+        publishedAt: daysAgo(3),
+      },
+    });
+    createdEvents.push(row.id);
+  }
+
+  // videos
+  console.log("→ videos");
+  const createdVideos: string[] = [];
+  for (const v of VIDEOS) {
+    const row = await prisma.video.create({
+      data: {
+        title: v.title,
+        slug: slugify(v.title),
+        description: v.description,
+        youtubeId: v.youtubeId ?? null,
+        externalUrl: v.externalUrl ?? null,
+        thumbnailMediaId: coverIds[v.thumbnail] ?? null,
+        categoryId: v.categorySlug ? categoryIds[v.categorySlug] : null,
+        status: "PUBLISHED",
+        isFeatured: Boolean(v.featured),
+        publishedAt: daysAgo(v.days),
+      },
+    });
+    createdVideos.push(row.id);
+  }
+
+  // homepage configuration
   console.log("→ homepage configuration");
   const bySlug = (s: string) => createdArticles.find((a) => a.slug === s)?.id ?? null;
   await prisma.homepageConfiguration.create({
@@ -1006,23 +1688,21 @@ async function main() {
       id: "default",
       data: {
         heroArticleId: bySlug(slugify(ARTICLES[0].title)),
-        secondaryArticleIds: [
-          bySlug(slugify(ARTICLES[1].title)),
-          bySlug(slugify(ARTICLES[2].title)),
-        ].filter(Boolean),
-        breakingArticleIds: [
-          bySlug(slugify(ARTICLES[0].title)),
-          bySlug(slugify(ARTICLES[10].title)),
-        ].filter(Boolean),
+        secondaryArticleIds: [bySlug(slugify(ARTICLES[1].title)), bySlug(slugify(ARTICLES[2].title))].filter(Boolean),
+        breakingArticleIds: [bySlug(slugify(ARTICLES[0].title)), bySlug(slugify(ARTICLES[10].title))].filter(Boolean),
         trendingArticleIds: createdArticles.slice(0, 6).map((a) => a.id),
         popularOverrideIds: [],
-        categorySlugs: ["news", "tech", "business", "entertainment", "culture", "lifestyle", "sports"],
+        categorySlugs: ["entertainment", "culture", "lifestyle", "tech", "news", "music", "gaming"],
+        microblogIds: createdMicroblogs,
+        quizIds: createdQuizzes,
+        eventIds: createdEvents,
+        videoIds: createdVideos,
         latestLimit: 12,
       } as never,
     },
   });
 
-  // 10. site settings
+  // settings
   console.log("→ site settings");
   await prisma.siteSetting.create({
     data: {
@@ -1030,8 +1710,8 @@ async function main() {
       group: "general",
       value: {
         siteName: "BUZZROOM",
-        tagline: "Stories That Move The Internet.",
-        description: "BUZZROOM is a next-generation digital magazine covering internet culture, tech, business, entertainment and the lifestyle that moves the internet. All demo content is fictional.",
+        tagline: "The Internet Has A Lot To Say.",
+        description: "BUZZROOM is a next-generation digital culture and entertainment magazine covering trending news, internet culture, music, movies, gaming and the lifestyle that moves the feed. All demo content is fictional.",
         siteUrl: "http://localhost:3000",
         contactEmail: "hello@buzzroom.test",
         contactPhone: "+1 (555) 010-2026",
@@ -1056,25 +1736,18 @@ async function main() {
     },
   });
   await prisma.siteSetting.create({
-    data: {
-      key: "settings.seo",
-      group: "seo",
-      value: { defaultTitle: "", defaultDescription: "", socialImageMediaId: null, indexSite: true } as never,
-    },
+    data: { key: "settings.seo", group: "seo", value: { defaultTitle: "", defaultDescription: "", socialImageMediaId: null, indexSite: true } as never },
   });
   await prisma.siteSetting.create({
-    data: {
-      key: "settings.editorial",
-      group: "editorial",
-      value: { defaultAuthorId: authorIds[0], articlesPerPage: 12, showReadingTime: true, showViewCounts: false } as never,
-    },
+    data: { key: "settings.editorial", group: "editorial", value: { defaultAuthorId: authorIds[0], articlesPerPage: 12, showReadingTime: true, showViewCounts: false } as never },
   });
 
-  // 11. audience samples
+  // audience samples
   console.log("→ newsletter & inbox samples");
-  for (const [i, email] of ["jamie@demoinbox.test", "taylor@demoinbox.test", "riley@demoinbox.test", "casey@demoinbox.test", "morgan@demoinbox.test"].entries()) {
+  const subscriberEmails = ["jamie@demoinbox.test", "taylor@demoinbox.test", "riley@demoinbox.test", "casey@demoinbox.test", "morgan@demoinbox.test", "avery@demoinbox.test", "quinn@demoinbox.test"];
+  for (const [i, email] of subscriberEmails.entries()) {
     await prisma.newsletterSubscriber.create({
-      data: { email, name: email.split("@")[0].replace(/^./, (c) => c.toUpperCase()), source: "website", createdAt: daysAgo(30 - i * 5) },
+      data: { email, name: email.split("@")[0].replace(/^./, (c) => c.toUpperCase()), source: "website", createdAt: daysAgo(30 - i * 4) },
     });
   }
   await prisma.contactSubmission.createMany({
@@ -1085,18 +1758,18 @@ async function main() {
     ],
   });
 
-  // 12. audit trail
+  // audit trail
   await prisma.auditLog.createMany({
     data: [
       { userId: users["editor@buzzroom.test"], action: "article.publish", entityType: "Article", metadata: { title: ARTICLES[0].title }, createdAt: daysAgo(1) },
       { userId: users["editor@buzzroom.test"], action: "article.approve", entityType: "Article", metadata: { title: ARTICLES[1].title }, createdAt: daysAgo(2) },
       { userId: users["author@buzzroom.test"], action: "article.submit", entityType: "Article", metadata: { title: ARTICLES[1].title }, createdAt: daysAgo(3) },
-      { userId: users["superadmin@buzzroom.test"], action: "settings.update", entityType: "SiteSetting", entityId: "general", createdAt: daysAgo(6) },
       { userId: users["media@buzzroom.test"], action: "media.upload", entityType: "MediaAsset", metadata: { count: Object.keys(coverIds).length }, createdAt: daysAgo(7) },
+      { userId: users["superadmin@buzzroom.test"], action: "quiz.create", entityType: "Quiz", metadata: { count: QUIZZES.length }, createdAt: daysAgo(8) },
     ],
   });
 
-  console.log(`✔ Seed complete: ${createdArticles.length} published articles (+3 workflow demos), ${CATEGORIES.length} categories, ${AUTHORS.length} authors, ${TAGS.length} tags, ${Object.keys(coverIds).length + Object.keys(avatarIds).length} media assets.`);
+  console.log(`✔ Seed complete: ${createdArticles.length} published articles (+3 workflow demos), ${CATEGORIES.length} categories, ${AUTHORS.length} authors, ${MICROBLOGS.length} microblogs, ${QUIZZES.length} quizzes, ${EVENTS.length} events, ${VIDEOS.length} videos.`);
   console.log("  CMS demo accounts: superadmin@buzzroom.test / Admin!2026 · editor@buzzroom.test / Editor!2026 · author@buzzroom.test / Author!2026");
 }
 
@@ -1108,3 +1781,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+

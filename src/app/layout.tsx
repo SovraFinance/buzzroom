@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, Archivo_Black } from "next/font/google";
+import { Space_Grotesk, Plus_Jakarta_Sans, Archivo_Black } from "next/font/google";
 import { ThemeProvider } from "@/components/public/theme-provider";
 import "./globals.css";
 
@@ -9,9 +9,9 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -23,14 +23,14 @@ const archivoBlack = Archivo_Black({
 });
 
 export const metadata: Metadata = {
-  title: { default: "BUZZROOM — Stories That Move The Internet.", template: "%s · BUZZROOM" },
+  title: { default: "BUZZROOM — The Internet Has A Lot To Say.", template: "%s · BUZZROOM" },
   description:
-    "BUZZROOM is a next-generation digital magazine covering internet culture, tech, business, entertainment and lifestyle.",
+    "BUZZROOM is a next-generation digital culture and entertainment magazine: trending news, internet culture, music, movies, quizzes and the lifestyle that moves the feed.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.AUTH_URL ?? "http://localhost:3000"),
   openGraph: {
     type: "website",
     siteName: "BUZZROOM",
-    title: "BUZZROOM — Stories That Move The Internet.",
+    title: "BUZZROOM — The Internet Has A Lot To Say.",
   },
   twitter: { card: "summary_large_image", site: "@buzzroom" },
   icons: { icon: "/favicon.svg" },
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${archivoBlack.variable} font-body bg-bg text-fg`}
+        className={`${spaceGrotesk.variable} ${jakarta.variable} ${archivoBlack.variable} font-body bg-bg text-fg`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   Newspaper,
@@ -21,6 +20,10 @@ import {
   Menu,
   X,
   Zap,
+  StickyNote,
+  Gamepad2,
+  CalendarDays,
+  Video as VideoIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +37,10 @@ export interface ShellUser {
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "all" },
   { href: "/admin/articles", label: "Articles", icon: Newspaper, perm: "all" },
+  { href: "/admin/microblogs", label: "Quick Reads", icon: StickyNote, perm: "all" },
+  { href: "/admin/quizzes", label: "Playground", icon: Gamepad2, perm: "all" },
+  { href: "/admin/events", label: "Events", icon: CalendarDays, perm: "all" },
+  { href: "/admin/videos", label: "Videos", icon: VideoIcon, perm: "all" },
   { href: "/admin/media", label: "Media", icon: ImageIcon, perm: "all" },
   { href: "/admin/homepage", label: "Homepage", icon: Home, perm: "homepage" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, perm: "admin" },
@@ -59,7 +66,8 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
   });
 
   async function logout() {
-    await signOut({ callbackUrl: "/admin/login", redirect: true });
+    // Deterministic cookie clearing via a navigation response (see /api/auth/force-signout)
+    window.location.href = "/api/auth/force-signout";
   }
 
   return (
@@ -94,7 +102,7 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
             <ExternalLink className="h-3.5 w-3.5" /> View public site
           </Link>
           <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent font-heavy text-sm text-white">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-purple font-heavy text-sm text-white">
               {user.name.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -167,10 +175,12 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/admin" className={cn("flex items-center gap-2", compact ? "" : "px-5 pt-5")}>
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent font-heavy text-sm text-white">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-purple font-heavy text-sm text-white">
         <Zap className="h-4 w-4" />
       </span>
-      <span className="font-heavy tracking-tight">BUZZROOM <span className="text-accent">CMS</span></span>
+      <span className="font-heavy tracking-tight">
+        BUZZROOM <span className="text-lime">STUDIO</span>
+      </span>
     </Link>
   );
 }

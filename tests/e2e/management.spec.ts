@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login } from "./helpers";
+import { ACCOUNTS, login, adminLogoutIfPossible } from "./helpers";
 
 const stamp = Date.now().toString(36).slice(-6);
 
@@ -118,5 +118,60 @@ test.describe("CMS management features", () => {
     await page.goto("/admin/audit");
     await expect(page.getByText("article.publish").first()).toBeVisible();
     await expect(page.getByText("auth.login").first()).toBeVisible();
+  });
+
+  test("author submits → editor approves → editor publishes (workflow)", async ({ page }) => {
+    test.setTimeout(180_000);
+    const title = `Workflow Story ${stamp}`;
+    // author writes
+    await login(page, ACCOUNTS.author.email, ACCOUNTS.author.password);
+    await page.goto("/admin/articles/new");
+    await page.fill('input[placeholder="Headline that stops the scroll…"]', title);
+    await page.selectOption("aside select >> nth=0", { label: "Culture" });
+    await page.locator(".tiptap").click();
+    await page.keyboard.type("Author workflow demonstration body for the BUZZROOM editorial flow.");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("text=All changes saved")).toBeVisible({ timeout: 30_000 });
+    await page.goto("/admin/articles?status=DRAFT");
+    await page.locator("tr", { hasText: title }).getByTitle("Submit for review").click();
+    await expect(page.locator("text=Submitted for review")).toBeVisible({ timeout: 30_000 });
+
+    // editor approves + publishes
+    await adminLogoutIfPossible(page);
+    await login(page, ACCOUNTS.editor.email, ACCOUNTS.editor.password);
+    // wait for the article to reach the APPROVED list (approve happens via the table)
+    await page.goto("/admin/articles?status=PENDING_REVIEW");
+    await expect(page.locator("tr", { hasText: title })).toBeVisible({ timeout: 30_000 });
+    await page.locator("tr", { hasText: title }).getByTitle("Approve").click();
+    let approved = false;
+    for (let i = 0; i < 8 && !approved; i++) {
+      await page.waitForTimeout(1500);
+      await page.goto("/admin/articles?status=APPROVED");
+      approved = await page.locator("tr", { hasText: title }).isVisible().catch(() => false);
+    }
+    expect(approved, "article should appear under the APPROVED filter").toBe(true);
+    await page.locator("tr", { hasText: title }).getByTitle("Publish now").click();
+    await expect(page.locator("text=Published")).toBeVisible({ timeout: 30_000 });
+
+    // public
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    let visible = false;
+    for (let i = 0; i < 10 && !visible; i++) {
+      await page.waitForTimeout(2000);
+      const res = await page.goto(`/article/${slug}`);
+      const h1 = await page.locator("h1").textContent().catch(() => "");
+      visible = res?.status() === 200 && Boolean(h1?.includes(title));
+    }
+    expect(visible, "published article should render publicly").toBe(true);
+
+    // cleanup
+    await adminLogoutIfPossible(page);
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto(`/admin/articles?q=${encodeURIComponent(title)}`);
+    const row = page.locator("tr", { hasText: title });
+    await row.getByLabel("More actions").click();
+    page.once("dialog", (d) => d.accept());
+    await row.getByText("Delete").click();
+    await expect(row).toHaveCount(0, { timeout: 30_000 });
   });
 });

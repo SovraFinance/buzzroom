@@ -14,6 +14,11 @@ export interface HeaderCategory {
   color: string;
 }
 
+const FIXED_LINKS = [
+  { label: "Playground", href: "/playground", color: "#FF65B7" },
+  { label: "Watch", href: "/watch", color: "#4263FF" },
+];
+
 export function SiteHeader({
   categories,
   siteName,
@@ -37,11 +42,13 @@ export function SiteHeader({
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+
   return (
     <>
       {/* Breaking news strip */}
       {breaking.length > 0 && (
-        <div className="relative z-40 overflow-hidden bg-accent text-white">
+        <div className="relative z-40 overflow-hidden bg-tangerine text-white">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider">
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2 py-0.5">
               <Zap className="h-3 w-3" /> Breaking
@@ -70,29 +77,23 @@ export function SiteHeader({
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Logo */}
             <Link href="/" className="group flex items-center gap-2" aria-label={`${siteName} home`}>
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent font-heavy text-sm text-white transition-transform group-hover:rotate-6">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-purple font-heavy text-sm text-white transition-transform group-hover:rotate-6">
                 B
               </span>
               <span className="font-heavy text-lg tracking-tight">{siteName}</span>
             </Link>
 
-            {/* Desktop category chips */}
-            <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
-              {categories.slice(0, 7).map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/category/${c.slug}`}
-                  className={cn(
-                    "group relative rounded-full px-3.5 py-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg",
-                    pathname === `/category/${c.slug}` && "text-fg",
-                  )}
-                >
-                  <span
-                    className="absolute inset-x-3 -bottom-px h-0.5 origin-left scale-x-0 rounded-full transition-transform duration-200 group-hover:scale-x-100"
-                    style={{ backgroundColor: c.color }}
-                  />
+            {/* Desktop nav */}
+            <nav aria-label="Sections" className="hidden items-center gap-0.5 lg:flex">
+              <NavLink href="/" active={pathname === "/"}>Home</NavLink>
+              <NavLink href="/buzz-now" active={isActive("/buzz-now")} color="#D9FF57">Buzz Now</NavLink>
+              {categories.slice(0, 4).map((c) => (
+                <NavLink key={c.slug} href={`/category/${c.slug}`} active={isActive(`/category/${c.slug}`)} color={c.color}>
                   {c.name}
-                </Link>
+                </NavLink>
+              ))}
+              {FIXED_LINKS.map((l) => (
+                <NavLink key={l.href} href={l.href} active={isActive(l.href)} color={l.color}>{l.label}</NavLink>
               ))}
             </nav>
 
@@ -110,7 +111,7 @@ export function SiteHeader({
               <ThemeToggle />
               <Link
                 href="/#newsletter"
-                className="hidden items-center gap-1.5 rounded-full bg-cobalt px-4 py-2 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full bg-purple px-4 py-2 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 md:inline-flex"
               >
                 Newsletter <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -130,20 +131,20 @@ export function SiteHeader({
         {/* Mobile menu */}
         {menuOpen && (
           <div className="border-t border-line bg-surface lg:hidden">
-            <nav aria-label="Sections mobile" className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-4 sm:grid-cols-3">
+            <nav aria-label="Sections mobile" className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-4">
+              <MobileLink href="/" active={pathname === "/"}>Home</MobileLink>
+              <MobileLink href="/buzz-now" active={isActive("/buzz-now")} color="#D9FF57">Buzz Now</MobileLink>
               {categories.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/category/${c.slug}`}
-                  className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 font-display font-semibold"
-                >
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
+                <MobileLink key={c.slug} href={`/category/${c.slug}`} active={isActive(`/category/${c.slug}`)} color={c.color}>
                   {c.name}
-                </Link>
+                </MobileLink>
+              ))}
+              {FIXED_LINKS.map((l) => (
+                <MobileLink key={l.href} href={l.href} active={isActive(l.href)} color={l.color}>{l.label}</MobileLink>
               ))}
               <Link
                 href="/#newsletter"
-                className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 font-display font-semibold text-white sm:col-span-3"
+                className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-purple px-3 py-2.5 font-display font-semibold text-white"
               >
                 Subscribe to the newsletter <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -154,5 +155,62 @@ export function SiteHeader({
 
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
+  );
+}
+
+function NavLink({
+  href,
+  active,
+  color = "#7657FF",
+  children,
+}: {
+  href: string;
+  active?: boolean;
+  color?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group relative rounded-full px-3 py-1.5 text-[13px] font-bold uppercase tracking-wide transition-colors",
+        active ? "text-fg" : "text-muted hover:text-fg",
+      )}
+    >
+      <span
+        className={cn(
+          "absolute inset-x-2.5 bottom-0 h-1 rounded-full transition-transform duration-200",
+          active ? "scale-x-100" : "origin-left scale-x-0 group-hover:scale-x-100",
+        )}
+        style={{ backgroundColor: color }}
+      />
+      {children}
+    </Link>
+  );
+}
+
+function MobileLink({
+  href,
+  active,
+  color = "#7657FF",
+  children,
+}: {
+  href: string;
+  active?: boolean;
+  color?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center gap-2 rounded-xl border px-3 py-2.5 font-display text-sm font-bold uppercase tracking-wide",
+        active ? "border-transparent text-white" : "border-line",
+      )}
+      style={active ? { backgroundColor: color } : undefined}
+    >
+      {!active && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />}
+      {children}
+    </Link>
   );
 }

@@ -1,33 +1,52 @@
-# BUZZROOM — Stories That Move The Internet.
+# BUZZROOM — The Internet Has A Lot To Say.
 
-A complete, production-quality digital media publication platform with a full editorial CMS.
-Built as a flagship demonstration for a digital web development studio: one core publishing
-system that can be customized per client (news publishers, magazines, culture brands).
+A complete, production-quality **digital culture & entertainment platform** with a full editorial CMS.
+Built as a flagship demonstration for a digital web development studio: one core publishing system
+that can be customized per client (media brands, entertainment magazines, internet culture publications).
 
-> ⚠️ **All demo content (articles, authors, quotes, statistics) is fictional sample material**
+> ⚠️ **All demo content (articles, authors, quizzes, events, statistics) is fictional sample material**
 > created to showcase the platform. This is clearly labeled on the public site.
 
 ## Products
 
-1. **Public website** — a Gen Z, internet-native digital magazine with hero layouts, trending
-   ticker, category discovery, article reading experience, search, newsletter and contact.
-2. **Editorial CMS (`/admin`)** — authentication, dashboard, articles with a rich Tiptap editor,
-   media library, categories, tags, authors, homepage configuration, newsletter, contact inbox,
-   users & roles, settings, audit log, and server-side scheduled publishing.
+1. **Public website** — a Gen Z, internet-native media destination: animated hero, Buzz Now trending
+   board, Culture Club (Music / Movies & TV / Celebrity / Gaming / Pop Culture tabs), Internet Things,
+   The Feed (load-more), **Quick Reads** microblog carousel, **Playground** quizzes (personality +
+   trivia engines with attempt tracking), **What's On** events with ticket links, **Watch This** video
+   hub with YouTube embeds and social links, newsletter and contact.
+2. **BUZZROOM STUDIO (`/admin`)** — authentication, dashboard, articles with a rich Tiptap editor,
+   media library, categories, tags, authors, **microblog editor with slide management**, **quiz
+   builder (questions, answers, scoring, results)**, **event manager**, **video manager**, homepage
+   configuration, newsletter, contact inbox, users & roles, settings, audit log, and server-side
+   scheduled publishing.
 
 ## Tech stack
 
 | Layer      | Choice |
 | ---------- | ------ |
 | Framework  | Next.js 15 (App Router) + React 19 + TypeScript |
-| Styling    | Tailwind CSS v4, custom brand token system |
-| Motion     | Framer Motion |
+| Styling    | Tailwind CSS v4, custom brand token system (purple/lime/tangerine/blue/pink/cream/navy) |
+| Motion     | Framer Motion (scroll reveals, hero entrance, carousels, reduced-motion aware) |
 | Icons      | Lucide React |
 | Database   | PostgreSQL + Prisma ORM |
 | Editor     | Tiptap (headings, lists, quotes, links, images, video embeds, alignment, undo/redo) |
 | Validation | Zod (every mutation, server-side) |
 | Auth       | Auth.js (next-auth v5) — JWT sessions, credentials, account lockout |
 | E2E tests  | Playwright (Chromium) |
+
+## Brand system
+
+| Token | Value |
+| ----- | ----- |
+| Electric Purple | `#7657FF` |
+| Neon Lime | `#D9FF57` |
+| Tangerine | `#FF713D` |
+| Electric Blue | `#4263FF` |
+| Hot Pink | `#FF65B7` |
+| Warm Cream | `#F8F6EF` |
+| Deep Navy | `#15152A` (light) · `#11111D` / `#1C1B2B` (dark) |
+
+Fonts: Space Grotesk (display), Plus Jakarta Sans (body), Archivo Black (oversized headlines).
 
 ## Quick start
 
@@ -40,10 +59,10 @@ cp .env.example .env        # then edit DATABASE_URL, AUTH_SECRET, etc.
 
 # 3. database
 npx prisma migrate deploy   # apply migrations
-npm run seed                # demo content (25+ articles, 7 categories, 6 authors…)
+npm run seed                # demo content (30 articles, 5 microblogs, 3 quizzes, 5 events, 8 videos…)
 
 # 4. run
-npm run dev                 # http://localhost:3000  (CMS: /admin)
+npm run dev                 # http://localhost:3000  (Studio: /admin)
 ```
 
 ### Demo CMS accounts (seeded)
@@ -80,7 +99,7 @@ See [.env.example](./.env.example) for the full annotated list:
 
 - `DATABASE_URL` — PostgreSQL connection string
 - `AUTH_SECRET` — session signing secret (`openssl rand -base64 32`)
-- `AUTH_URL` — canonical site URL
+- `NEXT_PUBLIC_SITE_URL` — canonical site URL (leave `AUTH_URL` unset unless it matches the public origin exactly)
 - `CRON_SECRET` — bearer token for `/api/cron/publish-scheduled`
 - `MEDIA_STORAGE_DRIVER` / `MEDIA_STORAGE_DIR` — media storage adapter
 - `SMTP_HOST/PORT/USER/PASSWORD`, `EMAIL_FROM`, `CONTACT_NOTIFY_EMAIL` — optional email delivery
@@ -101,15 +120,26 @@ npm run build        # required once — E2E runs against the production server
 npm run test:e2e     # spins up `next start -p 3100` and runs the suite
 ```
 
-Covers: public pages, auth (success/failure/lockout-redirect), the **full 14-step editorial
-lifecycle** (category → author → upload → write → draft → submit → approve → publish → homepage →
-edit → verify → unpublish → verify removal), permission boundaries, media upload validation,
-duplicate slugs, scheduled auto-publishing (server-side), homepage configuration, inbox,
-newsletter export and the audit log.
+Covers: public pages (all sections + new content types), auth (success/failure/lockout-redirect),
+permission boundaries, media upload validation, duplicate slugs, scheduled auto-publishing
+(server-side), homepage configuration, inbox, newsletter export, the audit log, the **full
+publishing lifecycle** (article with cover upload → draft → publish → homepage → editor update →
+public reflects change → microblog → quiz plays end-to-end → event) and the editorial
+submit/approve/publish workflow.
+
+## Reusing this core for client projects
+
+The next generation of digital culture and entertainment magazines. This reference build demonstrates
+a complete publishing system that can be licensed and customized per client: media brands,
+entertainment publications, internet culture magazines and creative studios.
+
+All content here is fictional demo material. VOLIX (volix.co.id) inspired the *content variety* —
+the identity, palette, layout system and code are original BUZZROOM work.
+
 
 ## Reusing this core for client projects
 
 The platform is deliberately client-agnostic: branding tokens live in `globals.css` +
 `settings.brand`, the homepage composition is database-driven (`HomepageConfiguration`), and all
-copy (site name, tagline, socials, SEO defaults) is editable in the CMS. A new client site = new
+copy (site name, tagline, socials, SEO defaults) is editable in the Studio. A new client site = new
 database + settings + categories + theme adjustments, no code forks.

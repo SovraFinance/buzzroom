@@ -66,11 +66,19 @@ export function HomepageManager({
   config,
   published,
   categories,
+  microblogs,
+  quizzes,
+  events,
+  videos,
   canManage,
 }: {
   config: HomepageConfig;
   published: PickerArticle[];
   categories: Array<{ name: string; slug: string; color: string }>;
+  microblogs: PickerArticle[];
+  quizzes: PickerArticle[];
+  events: PickerArticle[];
+  videos: PickerArticle[];
   canManage: boolean;
 }) {
   const [form, setForm] = useState(config);
@@ -176,17 +184,67 @@ export function HomepageManager({
       </Card>
 
       <Card>
-        <h3 className="mb-1 font-heavy text-lg tracking-tight">Latest feed size</h3>
-        <Field label="Articles in Latest Stories grid">
-          <Input
-            type="number"
-            min={6}
-            max={30}
-            value={form.latestLimit}
-            onChange={(e) => setForm((f) => ({ ...f, latestLimit: Number(e.target.value) }))}
-          />
-        </Field>
+        <h3 className="mb-1 font-heavy text-lg tracking-tight">Quick Reads carousel</h3>
+        <p className="mb-4 text-sm text-muted">Order defines the carousel. Empty = newest published microblogs.</p>
+        <ArticleMultiPicker
+          label="Microblogs"
+          articles={microblogs}
+          selected={form.microblogIds}
+          onChange={(ids) => setForm((f) => ({ ...f, microblogIds: ids }))}
+          max={8}
+        />
       </Card>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Card>
+          <h3 className="mb-1 font-heavy text-lg tracking-tight">Playground picks</h3>
+          <p className="mb-4 text-sm text-muted">Quizzes shown on the homepage. Empty = newest quizzes.</p>
+          <ArticleMultiPicker
+            label="Quizzes"
+            articles={quizzes}
+            selected={form.quizIds}
+            onChange={(ids) => setForm((f) => ({ ...f, quizIds: ids }))}
+            max={4}
+          />
+        </Card>
+
+        <Card>
+          <h3 className="mb-1 font-heavy text-lg tracking-tight">What&apos;s On picks</h3>
+          <p className="mb-4 text-sm text-muted">Events shown on the homepage rail. Empty = next upcoming events.</p>
+          <ArticleMultiPicker
+            label="Events"
+            articles={events}
+            selected={form.eventIds}
+            onChange={(ids) => setForm((f) => ({ ...f, eventIds: ids }))}
+            max={6}
+          />
+        </Card>
+
+        <Card>
+          <h3 className="mb-1 font-heavy text-lg tracking-tight">Watch This picks</h3>
+          <p className="mb-4 text-sm text-muted">Videos shown on the homepage rail. Empty = newest videos.</p>
+          <ArticleMultiPicker
+            label="Videos"
+            articles={videos}
+            selected={form.videoIds}
+            onChange={(ids) => setForm((f) => ({ ...f, videoIds: ids }))}
+            max={6}
+          />
+        </Card>
+
+        <Card>
+          <h3 className="mb-1 font-heavy text-lg tracking-tight">Latest feed size</h3>
+          <Field label="Articles in The Feed">
+            <Input
+              type="number"
+              min={6}
+              max={30}
+              value={form.latestLimit}
+              onChange={(e) => setForm((f) => ({ ...f, latestLimit: Number(e.target.value) }))}
+            />
+          </Field>
+        </Card>
+      </div>
 
       {canManage ? (
         <div className="sticky bottom-4 z-20">

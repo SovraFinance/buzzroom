@@ -31,6 +31,11 @@ npm run build
 npm run start            # serves on $PORT (default 3000)
 ```
 
+> ⚠️ **Never run `next dev` and `next build` / `next start` in the same project directory at the
+> same time** — they share the `.next` folder and concurrent writes corrupt the build
+> (symptom: `TypeError: a[d] is not a function` from webpack-runtime on some routes).
+> Stop the dev server before building, and restart it afterwards.
+
 Run behind a reverse proxy (nginx/Caddy) for TLS. Example nginx:
 
 ```nginx

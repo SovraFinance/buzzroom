@@ -2,37 +2,40 @@ import { test, expect } from "@playwright/test";
 import { BASE } from "./helpers";
 
 test.describe("public website", () => {
-  test("homepage renders hero, ticker, categories, latest, popular and newsletter", async ({ page }) => {
+  test("homepage renders all v2 sections", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("h2, h1").filter({ hasText: "Featured Stories" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Sections", exact: true })).toBeVisible();
+    // hero + buzz now + culture club + feed + quick reads + playground + events + watch
+    await expect(page.getByText("Buzz Now").first()).toBeVisible();
+    await expect(page.getByText("Culture Club")).toBeVisible();
+    await expect(page.getByText("The Feed")).toBeVisible();
+    await expect(page.getByText("Quick Reads").first()).toBeVisible();
+    await expect(page.getByText("Playground", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("What's On").first()).toBeVisible();
+    await expect(page.getByText("Watch This").first()).toBeVisible();
     await expect(page.locator("#newsletter")).toBeVisible();
-    // breaking strip or ticker present
-    const ticker = page.locator("text=Trending now");
-    await expect(ticker.first()).toBeVisible();
-    // popular list has numbered rows
-    await expect(page.getByText("Popular this week").first()).toBeVisible();
-    // footer
-    await expect(page.getByText("Stories That Move The Internet.").first()).toBeVisible();
+    await expect(page.getByText("Popular This Week").first()).toBeVisible();
   });
 
   test("category page shows heading, description and grid", async ({ page }) => {
-    await page.goto("/category/tech");
-    await expect(page.locator("h1")).toHaveText(/Tech/i);
-    await expect(page.getByRole("link", { name: /Home/i }).first()).toBeVisible();
-    const cards = page.locator("article");
-    await expect(cards.first()).toBeVisible();
+    await page.goto("/category/entertainment");
+    await expect(page.locator("h1")).toContainText(/Entertainment/i);
+    await expect(page.locator("article").first()).toBeVisible();
   });
 
   test("article page renders full editorial layout", async ({ page }) => {
     await page.goto("/");
-    // open the hero story
     await page.locator("article a[aria-label]").first().click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#article-body")).toBeVisible();
-    await expect(page.getByText("Share", { exact: false }).first()).toBeVisible();
     await expect(page.getByText("Written by")).toBeVisible();
+  });
+
+  test("buzz now page renders trending content", async ({ page }) => {
+    await page.goto("/buzz-now");
+    await expect(page.locator("h1")).toContainText("Buzz");
+    await expect(page.getByText("Most read today")).toBeVisible();
   });
 
   test("search finds seeded content and supports empty state", async ({ page }) => {
@@ -42,15 +45,76 @@ test.describe("public website", () => {
     await expect(page.getByText("Nothing found")).toBeVisible();
   });
 
+  test("microblog index and detail with slide viewer", async ({ page }) => {
+    await page.goto("/microblog");
+    await expect(page.locator("h1")).toContainText("Quick");
+    const card = page.locator("a[href^='/microblog/']").first();
+    await card.click();
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("h1")).toBeVisible();
+    // slide viewer present with progress dots
+    await expect(page.getByText(/Swipe or use arrow keys/i)).toBeVisible();
+    // advance a slide via next button
+    const next = page.getByLabel("Next slide");
+    await next.click();
+    await expect(page.locator("text=/02 \\/ 0[2-9]/")).toBeVisible();
+  });
+
+  test("playground lists quizzes and seeded quiz is playable", async ({ page }) => {
+    await page.goto("/playground");
+    await expect(page.locator("h1")).toContainText("ground");
+    await expect(page.locator("a[href^='/quiz/']").first()).toBeVisible();
+  });
+
+  test("quiz plays through: answer all questions and reach a result", async ({ page }) => {
+    await page.goto("/playground");
+    await page.locator("a[href^='/quiz/']").first().click();
+    await page.waitForLoadState("domcontentloaded");
+    // start
+    await page.getByRole("button", { name: /Start quiz/i }).click();
+    await expect(page.getByText(/Question 1 \//i)).toBeVisible({ timeout: 10_000 });
+    // answer all questions (each selection auto-advances with a slide animation)
+    for (let i = 0; i < 15; i++) {
+      const answers = page.locator("div.grid.gap-3 > button");
+      if ((await answers.count()) === 0) break;
+      await answers.first().click({ force: true });
+      await page.waitForTimeout(600);
+      if (await page.getByText(/Your vibe is|Your score/i).isVisible().catch(() => false)) break;
+    }
+    await expect(page.getByText(/Play again/i)).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("events index and detail page", async ({ page }) => {
+    await page.goto("/events");
+    await expect(page.locator("h1")).toContainText("On");
+    await page.locator("a[href^='/events/']").first().click();
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByText(/Venue/i).first()).toBeVisible();
+  });
+
+  test("watch index and detail page with embed", async ({ page }) => {
+    await page.goto("/watch");
+    await expect(page.locator("h1")).toContainText("Watch");
+    await page.locator("a[href^='/watch/']").first().click();
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("h1")).toBeVisible();
+    // YouTube embed present for seeded videos
+    const embed = page.locator("iframe[src*='youtube']");
+    const socialLink = page.locator("a[href*='tiktok'], a[href*='instagram']");
+    expect((await embed.count()) + (await socialLink.count())).toBeGreaterThan(0);
+  });
+
   test("newsletter subscribe → duplicate handled gracefully", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#newsletter input[type=email]").fill("e2e-newsletter@demo.test");
+    // let client components hydrate before interacting
+    await page.waitForTimeout(900);
+    await page.locator("#newsletter input[type=email]").fill("e2e-newsletter-v2@demo.test");
     await page.locator("#newsletter form button[type=submit]").click();
     await expect(page.locator("#newsletter")).toContainText("on the list", { timeout: 20_000 });
-    await page.goto("/search");
-    // second attempt (same email) via footer? use homepage again
     await page.goto("/");
-    await page.locator("#newsletter input[type=email]").fill("e2e-newsletter@demo.test");
+    await page.waitForTimeout(900);
+    await page.locator("#newsletter input[type=email]").fill("e2e-newsletter-v2@demo.test");
     await page.locator("#newsletter form button[type=submit]").click();
     await expect(page.locator("#newsletter")).toContainText("already subscribed", { timeout: 20_000 });
   });
@@ -58,18 +122,24 @@ test.describe("public website", () => {
   test("contact form submits successfully", async ({ page }) => {
     await page.goto("/contact");
     await page.fill('input[name="name"]', "E2E Tester");
-    await page.fill('input[name="email"]', "e2e-contact@demo.test");
+    await page.fill('input[name="email"]', "e2e-contact-v2@demo.test");
     await page.fill('input[name="subject"]', "Automated verification");
     await page.fill('textarea[name="message"]', "This message was submitted by the BUZZROOM E2E suite.");
     await page.click('form button[type="submit"]');
     await expect(page.getByText("Message sent")).toBeVisible({ timeout: 20_000 });
   });
 
-  test("tag and author pages render", async ({ page }) => {
-    await page.goto("/tag/ai");
-    await expect(page.locator("h1")).toContainText(/#ai/i);
-    await page.goto("/authors/maya-reyes");
+  test("author pages work via /author/[slug]", async ({ page }) => {
+    await page.goto("/author/maya-reyes");
     await expect(page.locator("h1")).toContainText("Maya Reyes");
+    // legacy /authors/[slug] redirects
+    await page.goto("/authors/maya-reyes");
+    await expect(page).toHaveURL(/\/author\/maya-reyes/);
+  });
+
+  test("tag pages render", async ({ page }) => {
+    await page.goto("/tag/music");
+    await expect(page.locator("h1")).toContainText(/#music/i);
   });
 
   test("RSS and sitemap are served", async ({ request }) => {
@@ -78,7 +148,12 @@ test.describe("public website", () => {
     expect(await rss.text()).toContain("<rss");
     const sitemap = await request.get(`${BASE}/sitemap.xml`);
     expect(sitemap.status()).toBe(200);
-    expect(await sitemap.text()).toContain("<urlset");
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain("<urlset");
+    expect(sitemapText).toContain("/microblog/");
+    expect(sitemapText).toContain("/quiz/");
+    expect(sitemapText).toContain("/events/");
+    expect(sitemapText).toContain("/watch/");
   });
 
   test("draft articles are never publicly accessible", async ({ page }) => {
@@ -86,11 +161,10 @@ test.describe("public website", () => {
     expect(res?.status()).toBe(404);
   });
 
-  test("mobile viewport renders the homepage like a modern publication", async ({ page }) => {
+  test("mobile viewport renders the homepage like a modern media feed", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await expect(page.locator("h1, h2").filter({ hasText: "Featured Stories" })).toBeVisible();
-    // mobile menu opens with category chips
+    await expect(page.getByRole("heading", { name: "Buzz Now" })).toBeVisible();
     await page.getByLabel("Toggle menu").click();
     await expect(page.getByRole("navigation", { name: "Sections mobile" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Sections mobile" }).locator("a")).not.toHaveCount(0);

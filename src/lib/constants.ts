@@ -2,7 +2,7 @@ import { PERMISSIONS, type PermissionKey } from "./permissions";
 import type { UserRole } from "@prisma/client";
 
 export const SITE_NAME = "BUZZROOM";
-export const SITE_TAGLINE = "Stories That Move The Internet.";
+export const SITE_TAGLINE = "The Internet Has A Lot To Say.";
 
 export const ARTICLE_STATUSES = [
   "DRAFT",
@@ -24,6 +24,27 @@ export const USER_ROLES: UserRole[] = [
 
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 
+export const CATEGORY_COLOR_PRESETS = [
+  "#7657FF",
+  "#D9FF57",
+  "#FF713D",
+  "#4263FF",
+  "#FF65B7",
+  "#00B39F",
+  "#F2C94C",
+  "#15152A",
+  "#E5484D",
+  "#30A46C",
+];
+
+export const EVENT_KIND_META: Record<string, { label: string; color: string }> = {
+  CONCERT: { label: "Concert", color: "#7657FF" },
+  FESTIVAL: { label: "Festival", color: "#FF65B7" },
+  MOVIE: { label: "Movie", color: "#FF713D" },
+  CULTURAL: { label: "Cultural", color: "#4263FF" },
+  OTHER: { label: "Event", color: "#00B39F" },
+};
+
 export const STATUS_META: Record<
   string,
   { label: string; tone: "neutral" | "info" | "success" | "warning" | "danger" | "purple" }
@@ -35,19 +56,6 @@ export const STATUS_META: Record<
   PUBLISHED: { label: "Published", tone: "success" },
   ARCHIVED: { label: "Archived", tone: "danger" },
 };
-
-export const CATEGORY_COLOR_PRESETS = [
-  "#FF5A36",
-  "#3457FF",
-  "#E8FF59",
-  "#00B39F",
-  "#B324C4",
-  "#F2C94C",
-  "#1F2937",
-  "#E5484D",
-  "#30A46C",
-  "#7C5CFF",
-];
 
 export const EDITOR_STATUS_TONES: Record<string, string> = {
   DRAFT: "bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200",

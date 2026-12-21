@@ -3,28 +3,30 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* BUZZROOM brand tokens                                               */
+/* BUZZROOM brand tokens — Gen Z electric system                       */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #f7f6f2;
+  --bg: #f8f6ef;
   --surface: #ffffff;
-  --surface-2: #efede6;
-  --text: #111827;
-  --muted: #5b616e;
-  --line: rgb(17 24 39 / 0.12);
-  --overlay: rgb(17 24 39 / 0.4);
-  --nav-bg: rgb(247 246 242 / 0.82);
+  --surface-2: #f1eee3;
+  --text: #15152a;
+  --muted: #5d5d72;
+  --line: rgb(21 21 42 / 0.12);
+  --overlay: rgb(21 21 42 / 0.45);
+  --nav-bg: rgb(248 246 239 / 0.82);
+  --night: #15152a;
 }
 
 .dark {
-  --bg: #101321;
-  --surface: #191e30;
-  --surface-2: #212740;
-  --text: #f7f7f5;
-  --muted: #a3abbd;
-  --line: rgb(247 247 245 / 0.14);
-  --overlay: rgb(16 19 33 / 0.55);
-  --nav-bg: rgb(16 19 33 / 0.82);
+  --bg: #11111d;
+  --surface: #1c1b2b;
+  --surface-2: #262438;
+  --text: #f8f6ef;
+  --muted: #a5a3bd;
+  --line: rgb(248 246 239 / 0.14);
+  --overlay: rgb(17 17 29 / 0.55);
+  --nav-bg: rgb(17 17 29 / 0.82);
+  --night: #0b0b16;
 }
 
 @theme inline {
@@ -35,17 +37,25 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-overlay: var(--overlay);
+  --color-night: var(--night);
 
-  --color-accent: #ff5a36;
-  --color-accent-dark: #e04320;
-  --color-cobalt: #3457ff;
-  --color-acid: #e8ff59;
-  --color-night: #101321;
-  --color-night-surface: #191e30;
-  --color-night-text: #f7f7f5;
+  --color-purple: #7657ff;
+  --color-purple-deep: #5a3fe0;
+  --color-lime: #d9ff57;
+  --color-tangerine: #ff713d;
+  --color-cobalt: #4263ff;
+  --color-pink: #ff65b7;
+  --color-cream: #f8f6ef;
+
+  /* legacy aliases mapped onto the v2 palette */
+  --color-accent: #ff713d;
+  --color-accent-dark: #e85a2b;
+  --color-acid: #d9ff57;
+  --color-night-surface: #1c1b2b;
+  --color-night-text: #f8f6ef;
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-heavy: var(--font-archivo-black), var(--font-space-grotesk), sans-serif;
 }
 
@@ -62,7 +72,7 @@ body {
 }
 
 ::selection {
-  background: #ff5a36;
+  background: #ff713d;
   color: #fff;
 }
 
@@ -126,12 +136,12 @@ body {
 .editorial-body a {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: #ff5a36;
+  text-decoration-color: #ff713d;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 .editorial-body a:hover {
-  color: #ff5a36;
+  color: #ff713d;
 }
 .editorial-body ul,
 .editorial-body ol {
@@ -152,7 +162,7 @@ body {
   top: 0.72em;
   width: 0.5em;
   height: 0.5em;
-  background: #ff5a36;
+  background: #ff713d;
   transform: rotate(45deg);
 }
 .editorial-body ol {
@@ -164,10 +174,10 @@ body {
 }
 .editorial-body ol li::marker {
   font-family: var(--font-heavy);
-  color: #ff5a36;
+  color: #ff713d;
 }
 .editorial-body blockquote {
-  border-left: 4px solid #ff5a36;
+  border-left: 4px solid #ff713d;
   padding: 0.35em 0 0.35em 1.2em;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
@@ -235,3 +245,4 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+

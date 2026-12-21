@@ -1,155 +1,188 @@
 import { test, expect } from "@playwright/test";
 import { ACCOUNTS, login, tinyPng } from "./helpers";
 
+/**
+ * v2 publishing lifecycle (spec 15):
+ * 1. Admin logs in
+ * 2. Creates an article (with cover image upload)
+ * 3. Saves draft → publishes
+ * 4. Article appears on homepage
+ * 5. Editor updates article → updated content appears publicly
+ * 6. Admin creates a microblog → appears publicly
+ * 7. Admin creates a quiz → quiz works for visitors
+ * 8. Admin creates an event → appears publicly
+ */
 const stamp = Date.now().toString(36).slice(-6);
-const CATEGORY_NAME = `E2E Signal ${stamp}`;
-const AUTHOR_NAME = `E2E Author ${stamp}`;
-const AUTHOR_EMAIL = `e2e-author-${stamp}@demo.test`;
-const IMAGE_NAME = `e2e-upload-${stamp}.png`;
-const ARTICLE_TITLE = `The E2E Lifecycle Signal ${stamp}`;
-const ARTICLE_SLUG = `the-e2e-lifecycle-signal-${stamp}`;
+const IMAGE_NAME = `lifecycle-cover-${stamp}.png`;
+const ARTICLE_TITLE = `Lifecycle Signal ${stamp}`;
+const ARTICLE_SLUG = `lifecycle-signal-${stamp}`;
+const MICROBLOG_TITLE = `Lifecycle Microblog ${stamp}`;
+const QUIZ_TITLE = `Lifecycle Quiz ${stamp}`;
+const EVENT_TITLE = `Lifecycle Event ${stamp}`;
 
-test.describe.serial("full editorial publishing lifecycle", () => {
+test.describe.serial("BUZZROOM publishing lifecycle", () => {
   test("01 — admin logs in", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await expect(page.locator("h1, h2").first()).toContainText("Welcome back");
   });
 
-  test("02 — admin creates a category", async ({ page }) => {
+  test("02 — admin creates an article with cover upload and saves draft", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
-    await page.goto("/admin/categories");
-    await page.getByRole("button", { name: "New category" }).click();
-    await page.fill('form input:not([type="color"]):not([type="number"]) >> nth=0', CATEGORY_NAME);
-    await page.getByRole("button", { name: "Create category" }).click();
-    await expect(page.locator("text=Category created")).toBeVisible({ timeout: 20_000 });
-    await page.waitForLoadState("domcontentloaded");
-    await page.goto("/admin/categories");
-    await expect(page.getByText(CATEGORY_NAME)).toBeVisible();
-  });
-
-  test("03 — admin creates an author", async ({ page }) => {
-    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
-    await page.goto("/admin/authors");
-    await page.getByRole("button", { name: "New author" }).click();
-    const form = page.locator("form");
-    await form.locator('input:not([type="checkbox"])').nth(0).fill(AUTHOR_NAME);
-    await form.locator('input[type="email"]').fill(AUTHOR_EMAIL);
-    await form.locator('input:not([type="checkbox"]):not([type="email"])').nth(2).fill("E2E Test Writer");
-    await page.getByRole("button", { name: "Create author" }).click();
-    await expect(page.locator("text=Author created")).toBeVisible({ timeout: 20_000 });
-    await page.waitForLoadState("domcontentloaded");
-    await page.goto("/admin/authors");
-    await expect(page.getByText(AUTHOR_NAME)).toBeVisible();
-  });
-
-  test("04 — admin uploads an image", async ({ page }) => {
-    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
-    await page.goto("/admin/media");
-    await page.setInputFiles('input[type="file"]', {
+    await page.goto("/admin/articles/new");
+    await page.fill('input[placeholder="Headline that stops the scroll…"]', ARTICLE_TITLE);
+    await page.selectOption("aside select >> nth=0", { label: "Entertainment" });
+    // upload a cover through the media picker (scoped to the Cover image card)
+    const coverCard = page.locator("aside > div", { hasText: "Cover image" }).first();
+    await coverCard.getByRole("button", { name: "Choose from library" }).click();
+    await page.setInputFiles('div[role="dialog"] input[type="file"]', {
       name: IMAGE_NAME,
       mimeType: "image/png",
       buffer: tinyPng(),
     });
-    await expect(page.getByText(IMAGE_NAME)).toBeVisible({ timeout: 30_000 });
-  });
-
-  test("05+06 — author writes an article and saves the draft", async ({ page }) => {
-    await login(page, ACCOUNTS.author.email, ACCOUNTS.author.password);
-    await page.goto("/admin/articles/new");
-    await page.fill('input[placeholder="Headline that stops the scroll…"]', ARTICLE_TITLE);
-    // select the newly created category (starts with "E2E Signal")
-    await page.selectOption('aside select >> nth=0', { label: CATEGORY_NAME });
-    // write content into Tiptap
+    await expect(page.locator(`div[role="dialog"] img[src*="/api/media/"]`).first()).toBeVisible({ timeout: 30_000 });
+    // select the freshly uploaded image (first in grid)
+    await page.locator('div[role="dialog"] button.group').first().click();
+    // write body content
     await page.locator(".tiptap").click();
-    await page.keyboard.type("Opening paragraph of the E2E lifecycle demonstration story.");
-    await page.keyboard.press("Enter");
-    await page.keyboard.type("Second paragraph with more fictional detail for the demo.");
-    // save draft
+    await page.keyboard.type("The lifecycle demo article body — fictional demo content for E2E.");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("text=All changes saved")).toBeVisible({ timeout: 30_000 });
-    // verify the row exists as Draft
+    await expect(page.locator("text=Draft created")).toBeVisible({ timeout: 30_000 });
+    // draft exists in the CMS list
     await page.goto("/admin/articles?status=DRAFT");
     await expect(page.getByText(ARTICLE_TITLE)).toBeVisible();
   });
 
-  test("07 — author submits for review", async ({ page }) => {
-    await login(page, ACCOUNTS.author.email, ACCOUNTS.author.password);
+  test("03 — admin publishes the article", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await page.goto("/admin/articles?status=DRAFT");
-    await page.getByRole("button", { name: "Submit for review" }).first().click();
-    await expect(page.locator("text=Submitted for review")).toBeVisible({ timeout: 30_000 });
-    await page.goto("/admin/articles?status=PENDING_REVIEW");
-    await expect(page.getByText(ARTICLE_TITLE)).toBeVisible();
-    const row = page.locator("tr", { hasText: ARTICLE_TITLE });
-    await expect(row.getByText("Pending review")).toBeVisible();
-  });
-
-  test("08 — editor approves the submission", async ({ page }) => {
-    await login(page, ACCOUNTS.editor.email, ACCOUNTS.editor.password);
-    await page.goto("/admin/articles?status=PENDING_REVIEW");
-    const row = page.locator("tr", { hasText: ARTICLE_TITLE });
-    await row.getByTitle("Approve").click();
-    await expect(page.locator("text=Approved")).toBeVisible({ timeout: 30_000 });
-    await page.goto("/admin/articles?status=APPROVED");
-    const row2 = page.locator("tr", { hasText: ARTICLE_TITLE });
-    await expect(row2.getByText("Approved").first()).toBeVisible();
-  });
-
-  test("09 — editor publishes the approved article", async ({ page }) => {
-    await login(page, ACCOUNTS.editor.email, ACCOUNTS.editor.password);
-    await page.goto("/admin/articles?status=APPROVED");
     const row = page.locator("tr", { hasText: ARTICLE_TITLE });
     await row.getByTitle("Publish now").click();
     await expect(page.locator("text=Published")).toBeVisible({ timeout: 30_000 });
-    await page.goto("/admin/articles?status=PUBLISHED");
-    const row2 = page.locator("tr", { hasText: ARTICLE_TITLE });
-    await expect(row2.getByText("Published").first()).toBeVisible();
+    let published = false;
+    for (let i = 0; i < 8 && !published; i++) {
+      await page.waitForTimeout(1500);
+      await page.goto("/admin/articles?status=PUBLISHED");
+      published = await page.locator("tr", { hasText: ARTICLE_TITLE }).isVisible().catch(() => false);
+    }
+    expect(published, "article should appear under the PUBLISHED filter").toBe(true);
   });
 
-  test("10 — article appears on the public homepage", async ({ page }) => {
+  test("04 — published article appears on the homepage", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText(ARTICLE_TITLE).first()).toBeVisible({ timeout: 30_000 });
   });
 
-  test("11 — editor updates the article and the public page reflects it", async ({ page }) => {
+  test("05 — editor updates the article and the public page reflects it", async ({ page }) => {
     const updatedTitle = `${ARTICLE_TITLE} — Updated`;
     await login(page, ACCOUNTS.editor.email, ACCOUNTS.editor.password);
-    await page.goto("/admin/articles?status=PUBLISHED");
+    await page.goto(`/admin/articles?q=${encodeURIComponent(ARTICLE_TITLE)}`);
     await page.locator("tr", { hasText: ARTICLE_TITLE }).getByTitle("Edit").click();
     await expect(page.locator('input[placeholder="Headline that stops the scroll…"]')).toBeVisible();
     await page.fill('input[placeholder="Headline that stops the scroll…"]', updatedTitle);
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.locator("text=All changes saved")).toBeVisible({ timeout: 30_000 });
-    // public page reflects the change
     await page.goto(`/article/${ARTICLE_SLUG}`);
     await expect(page.locator("h1")).toContainText("Updated", { timeout: 30_000 });
   });
 
-  test("12 — admin unpublishes the article", async ({ page }) => {
-    await login(page, ACCOUNTS.editor.email, ACCOUNTS.editor.password);
-    await page.goto(`/admin/articles?q=${encodeURIComponent(ARTICLE_TITLE)}`);
-    await page.locator("tr", { hasText: ARTICLE_TITLE }).getByTitle("Unpublish").click();
-    await expect(page.locator("text=Unpublished")).toBeVisible({ timeout: 30_000 });
+  test("06 — admin creates a microblog and publishes it", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/microblogs");
+    await page.getByRole("button", { name: "New Quick Read" }).click();
+    const form = page.locator("form");
+    await form.locator("input").nth(0).fill(MICROBLOG_TITLE);
+    await form.locator("textarea").nth(0).fill("A lifecycle demo microblog with two fictional slides.");
+    // slide 1 body
+    await form.locator("textarea").nth(1).fill("Slide one: the beginning of the demo story.");
+    // add slide 2
+    await page.getByRole("button", { name: "Add slide" }).click();
+    await form.locator("textarea").nth(2).fill("Slide two: the ending of the demo story.");
+    await page.getByRole("button", { name: "Create draft" }).click();
+    await expect(page.locator("text=Microblog draft created")).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(1500); // let the manager's auto-reload settle
+    // publish
+    await page.goto("/admin/microblogs");
+    const row = page.locator("tr", { hasText: MICROBLOG_TITLE });
+    await row.getByTitle("Publish").click();
+    await expect(page.locator("text=Microblog published")).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    // public
+    await page.goto("/microblog");
+    await expect(page.getByText(MICROBLOG_TITLE).first()).toBeVisible({ timeout: 30_000 });
+    await page.locator(`a[href='/microblog/${MICROBLOG_TITLE.toLowerCase().replace(/[^a-z0-9]+/g, "-")}']`).first().click();
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("h1")).toContainText(MICROBLOG_TITLE);
+    await expect(page.getByText("Slide one")).toBeVisible();
   });
 
-  test("13 — unpublished article disappears from public listings", async ({ page }) => {
-    const res = await page.goto(`/article/${ARTICLE_SLUG}`);
-    expect(res?.status()).toBe(404);
-    await page.goto("/");
-    await expect(page.getByText(ARTICLE_TITLE)).toHaveCount(0, { timeout: 30_000 });
+  test("07 — admin creates a quiz and a visitor can play it", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/quizzes");
+    await page.getByRole("button", { name: "New quiz" }).click();
+    const form = page.locator("form");
+    await form.locator("input").nth(0).fill(QUIZ_TITLE);
+    // kind: KNOWLEDGE (second option)
+    await form.locator("select").first().selectOption("KNOWLEDGE");
+    // result: title + minScore
+    await form.locator("input[placeholder='Result title']").fill("Demo Winner");
+    await form.locator("input[placeholder='min']").fill("0");
+    // question prompt
+    await form.locator("input[placeholder='Question prompt…']").fill("What is 2 + 2?");
+    // answers: first is correct
+    const answerInputs = form.locator("input[placeholder='Answer 1'], input[placeholder='Answer 2']");
+    await answerInputs.nth(0).fill("4");
+    await answerInputs.nth(1).fill("5");
+    // mark the first answer as correct via its radio
+    await form.locator('input[type="radio"]').first().check();
+    await page.getByRole("button", { name: "Create draft" }).click();
+    await expect(page.locator("text=Quiz draft created")).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("domcontentloaded");
+    // publish
+    await page.goto("/admin/quizzes");
+    const row = page.locator("tr", { hasText: QUIZ_TITLE });
+    await row.getByTitle("Publish").click();
+    await expect(page.locator("text=Quiz published")).toBeVisible({ timeout: 30_000 });
+
+    // visitor plays it
+    const slug = QUIZ_TITLE.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    await page.goto(`/quiz/${slug}`);
+    await page.getByRole("button", { name: /Start quiz/i }).click();
+    await page.locator("div.grid.gap-3 > button").first().click(); // answer "4" (correct)
+    await expect(page.getByText("Demo Winner")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("text=/Your score/i")).toBeVisible();
   });
 
-  test("14 — media upload rejects invalid file types", async ({ page }) => {
-    await login(page, ACCOUNTS.media.email, ACCOUNTS.media.password);
-    await page.goto("/admin/media");
-    await page.setInputFiles('input[type="file"]', {
-      name: `evil-${stamp}.txt`,
-      mimeType: "text/plain",
-      buffer: Buffer.from("this is not an image"),
+  test("08 — admin creates an event and it appears publicly", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto("/admin/events");
+    await page.getByRole("button", { name: "New event" }).click();
+    const form = page.locator("form");
+    await form.locator("input").nth(0).fill(EVENT_TITLE);
+    const starts = new Date(Date.now() + 14 * 86400_000);
+    const local = new Date(starts.getTime() - starts.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    await form.locator('input[type="datetime-local"]').first().fill(local);
+    await form.locator("input[placeholder='Meadowlands Park']").fill("E2E Hall");
+    await form.locator("input[placeholder='Jersey City, NJ']").fill("Test City, TC");
+    await page.getByRole("button", { name: "Create draft" }).click();
+    await expect(page.locator("text=Event draft created")).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(1500); // let the manager's auto-reload settle
+    // publish
+    await page.goto("/admin/events");
+    const row = page.locator("tr", { hasText: EVENT_TITLE });
+    await row.getByTitle("Publish").click();
+    await expect(page.locator("text=Event published")).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    // public
+    await page.goto("/events");
+    await expect(page.getByText(EVENT_TITLE).first()).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("09 — unauthenticated media upload API is rejected (security regression)", async ({ request }) => {
+    const res = await request.post("/api/admin/media/upload", {
+      multipart: { files: { name: "anon.png", mimeType: "image/png", buffer: tinyPng() } },
     });
-    await expect(page.locator("text=/Unsupported file type|do not match/i")).toBeVisible({ timeout: 30_000 });
-  });
-
-  test.afterAll(async () => {
-    // cleanup handled by reseed if needed; nothing to do in-app
+    expect(res.status()).toBe(401);
   });
 });
