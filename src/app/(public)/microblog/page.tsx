@@ -3,6 +3,7 @@ import { listMicroblogs } from "@/lib/queries";
 import { SectionHeading } from "@/components/public/section-heading";
 import { MicroblogCarousel } from "@/components/public/microblog-carousel";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
+import { formatRelative } from "@/lib/utils";
 import type { MicroblogItem } from "@/components/public/microblog-carousel";
 
 export const revalidate = 60;
@@ -22,7 +23,7 @@ export default async function MicroblogIndexPage() {
     description: m.description,
     coverMediaId: m.coverMediaId,
     authorName: m.author?.name ?? null,
-    publishedAt: (m.publishedAt ?? m.createdAt)?.toISOString() ?? null,
+    publishedLabel: m.publishedAt ? formatRelative(m.publishedAt) : null,
     slideCount: m.slides.length,
     categoryColor: m.category?.color ?? "#7657FF",
     categoryName: m.category?.name ?? null,
