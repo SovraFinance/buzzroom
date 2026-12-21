@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listPublishedArticles } from "@/lib/queries";
 import { enforceRateLimit } from "@/lib/http";
+import { formatRelative } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   const limited = enforceRateLimit(request, "feed", 60, 60_000);
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
         category: { name: a.category.name, color: a.category.color },
         author: { name: a.author.name, slug: a.author.slug },
         coverMediaId: a.coverMediaId,
-        publishedAt: (a.publishedAt ?? a.createdAt).toISOString(),
+        publishedLabel: formatRelative(a.publishedAt ?? a.createdAt),
         readingTime: a.readingTime,
       })),
       hasMore: page * perPage < total,

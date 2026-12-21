@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
-import { formatRelative, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface MicroblogItem {
   id: string;
@@ -13,7 +13,7 @@ export interface MicroblogItem {
   description: string | null;
   coverMediaId: string | null;
   authorName: string | null;
-  publishedAt: string | null;
+  publishedLabel: string | null;
   slideCount: number;
   categoryColor: string;
   categoryName: string | null;
@@ -86,7 +86,7 @@ export function MicroblogCarousel({ items }: { items: MicroblogItem[] }) {
                 <h3 className="mt-1 font-heavy text-xl leading-tight">{m.title}</h3>
                 {m.authorName && (
                   <p className="mt-2 text-xs text-white/70">
-                    {m.authorName} · {m.publishedAt ? formatRelative(m.publishedAt) : ""}
+                    {m.authorName} · {m.publishedLabel}
                   </p>
                 )}
               </div>

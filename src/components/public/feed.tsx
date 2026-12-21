@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { LoaderCircle, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn, formatRelative } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface FeedItem {
   id: string;
@@ -15,7 +15,7 @@ export interface FeedItem {
   category: { name: string; color: string };
   author: { name: string; slug: string };
   coverMediaId: string | null;
-  publishedAt: string;
+  publishedLabel: string;
   readingTime: number;
 }
 
@@ -93,7 +93,7 @@ export function Feed({ initial, perPage }: { initial: FeedItem[]; perPage: numbe
                   <Link href={`/author/${item.author.slug}`} className="font-semibold text-fg hover:text-purple">
                     {item.author.name}
                   </Link>{" "}
-                  · {formatRelative(item.publishedAt)} · {item.readingTime} min
+                  · {item.publishedLabel} · {item.readingTime} min
                 </p>
               </div>
             </motion.article>

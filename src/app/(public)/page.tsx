@@ -28,7 +28,7 @@ import { SocialBuzzSection } from "@/components/public/social-section";
 import { type EventCard, type VideoCard, type QuizFull, type MicroblogCard } from "@/lib/queries";
 import type { SocialCardData } from "@/components/public/social-buzz";
 import { EVENT_KIND_META } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatRelative } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -70,7 +70,7 @@ export default async function HomePage() {
     slug: a.slug,
     category: { name: a.category.name, color: a.category.color },
     coverMediaId: a.coverMediaId,
-    publishedAt: (a.publishedAt ?? a.createdAt).toISOString(),
+    publishedLabel: formatRelative(a.publishedAt ?? a.createdAt),
     readingTime: a.readingTime,
     tags: a.tags.map((t) => t.tag.slug),
   }));
@@ -109,7 +109,7 @@ export default async function HomePage() {
     category: { name: a.category.name, color: a.category.color },
     author: { name: a.author.name, slug: a.author.slug },
     coverMediaId: a.coverMediaId,
-    publishedAt: (a.publishedAt ?? a.createdAt).toISOString(),
+    publishedLabel: formatRelative(a.publishedAt ?? a.createdAt),
     readingTime: a.readingTime,
   }));
 
@@ -120,7 +120,7 @@ export default async function HomePage() {
     description: m.description,
     coverMediaId: m.coverMediaId,
     authorName: m.author?.name ?? null,
-    publishedAt: (m.publishedAt ?? m.createdAt)?.toISOString() ?? null,
+    publishedLabel: m.publishedAt ? formatRelative(m.publishedAt) : null,
     slideCount: m.slides.length,
     categoryColor: m.category?.color ?? "#7657FF",
     categoryName: m.category?.name ?? null,

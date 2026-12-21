@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { cn, formatRelative } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface CultureItem {
   id: string;
@@ -12,7 +12,7 @@ export interface CultureItem {
   slug: string;
   category: { name: string; color: string };
   coverMediaId: string | null;
-  publishedAt: string;
+  publishedLabel: string;
   readingTime: number;
   tags: string[];
 }
@@ -104,7 +104,7 @@ export function CultureClub({ items }: { items: CultureItem[] }) {
                   </Link>
                 </h3>
                 <p className="mt-1.5 text-xs text-muted">
-                  {formatRelative(item.publishedAt)} · {item.readingTime} min read
+                  {item.publishedLabel} · {item.readingTime} min read
                 </p>
               </div>
             </motion.article>
