@@ -1,0 +1,50 @@
+import { Page } from "@playwright/test";
+
+export const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3100";
+
+export const ACCOUNTS = {
+  superadmin: { email: "superadmin@buzzroom.test", password: "Admin!2026" },
+  admin: { email: "admin@buzzroom.test", password: "Admin!2026" },
+  editor: { email: "editor@buzzroom.test", password: "Editor!2026" },
+  author: { email: "author@buzzroom.test", password: "Author!2026" },
+  contributor: { email: "contributor@buzzroom.test", password: "Contributor!2026" },
+  media: { email: "media@buzzroom.test", password: "Media!2026" },
+};
+
+export async function login(page: Page, email: string, password: string) {
+  await page.goto("/admin/login");
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/admin(\/.*)?(\?.*)?$/, { timeout: 30_000 });
+  await page.waitForLoadState("domcontentloaded");
+}
+
+export async function logout(page: Page) {
+  // desktop sidebar logout button
+  const btn = page.getByRole("button", { name: "Log out" }).first();
+  await btn.click();
+  await page.waitForURL(/\/admin\/login/, { timeout: 30_000 });
+}
+
+/** Minimal valid 1x1 PNG. */
+export function tinyPng(): Buffer {
+  return Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+}
+
+export async function adminLogoutIfPossible(page: Page) {
+  try {
+    await page.goto("/admin", { waitUntil: "domcontentloaded" });
+    if (page.url().includes("/admin/login")) return;
+    const btn = page.getByLabel("Log out");
+    if (await btn.first().isVisible({ timeout: 3000 }).catch(() => false)) {
+      await btn.first().click();
+      await page.waitForURL(/\/admin\/login/, { timeout: 30_000 });
+    }
+  } catch {
+    /* ignore */
+  }
+}

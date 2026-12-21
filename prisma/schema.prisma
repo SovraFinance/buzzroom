@@ -1,0 +1,393 @@
+// BUZZROOM — Prisma schema
+// Digital media publication platform with full editorial CMS.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum ArticleStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  AUTHOR
+  CONTRIBUTOR
+  MEDIA_MANAGER
+}
+
+enum AssetKind {
+  IMAGE
+  VIDEO
+}
+
+enum SubscriberStatus {
+  SUBSCRIBED
+  UNCONFIRMED
+  UNSUBSCRIBED
+}
+
+enum InboxStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+// ---------------------------------------------------------------------------
+// Users, roles & permissions
+// ---------------------------------------------------------------------------
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  name                String
+  passwordHash        String
+  role                UserRole  @default(AUTHOR)
+  isActive            Boolean   @default(true)
+  authorProfile       Author?
+  createdArticles     Article[] @relation("ArticleCreator")
+  updatedArticles     Article[] @relation("ArticleUpdater")
+  uploadedMedia       MediaAsset[]
+  createdRevisions    ArticleRevision[]
+  updatedHomepage     HomepageConfiguration[] @relation("SiteSettingUpdate")
+  updatedSettings     SiteSetting[] @relation("SiteSettingUpdater")
+  resetTokens         PasswordResetToken[]
+  auditLogs           AuditLog[]
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([email])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  key         UserRole @unique
+  label       String
+  description String
+  isSystem    Boolean  @default(true)
+  permissions Permission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  key         String @unique // e.g. "articles:publish"
+  description String
+  roles       Role[]
+
+  @@map("permissions")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Editorial content
+// ---------------------------------------------------------------------------
+
+model Article {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  subtitle       String?
+  excerpt        String?
+  content        String        @default("") // Tiptap HTML
+  plainText      String        @default("") // derived for search / word count
+  readingTime    Int           @default(1) // minutes
+  status         ArticleStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  isBreaking     Boolean       @default(false)
+  featuredRank   Int?
+  coverMedia     MediaAsset?   @relation("ArticleCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  coverMediaId   String?
+  coverCaption   String?
+  socialMedia    MediaAsset?   @relation("ArticleSocialImage", fields: [socialMediaId], references: [id], onDelete: SetNull)
+  socialMediaId  String?
+  seoTitle       String?
+  seoDescription String?
+  reviewNote     String? // editor feedback when revisions are requested
+  scheduledAt    DateTime?
+  publishedAt    DateTime?
+  updatedContentAt DateTime?
+  viewCount      Int           @default(0)
+  category       Category      @relation(fields: [categoryId], references: [id])
+  categoryId     String
+  author         Author        @relation(fields: [authorId], references: [id])
+  authorId       String
+  createdBy      User?         @relation("ArticleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById    String?
+  updatedBy      User?         @relation("ArticleUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById    String?
+  tags           ArticleTag[]
+  revisions      ArticleRevision[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId, status])
+  @@index([authorId, status])
+  @@index([isFeatured, status])
+  @@index([isBreaking, status])
+  @@index([viewCount])
+  @@index([deletedAt])
+  @@map("articles")
+}
+
+model ArticleRevision {
+  id         String   @id @default(cuid())
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId  String
+  title      String
+  content    String
+  excerpt    String?
+  status     ArticleStatus
+  note       String?
+  createdBy  User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  @@index([articleId, createdAt(sort: Desc)])
+  @@map("article_revisions")
+}
+
+model Category {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String?
+  color          String    @default("#FF5A36") // accent hex
+  icon           String? // lucide icon key
+  displayOrder   Int       @default(0)
+  isActive       Boolean   @default(true)
+  showOnHomepage Boolean   @default(true)
+  image          MediaAsset? @relation("CategoryImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  imageMediaId   String?
+  seoTitle       String?
+  seoDescription String?
+  articles       Article[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("categories")
+}
+
+model Tag {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  description String?
+  articles    ArticleTag[]
+  createdAt   DateTime     @default(now())
+
+  @@index([slug])
+  @@map("tags")
+}
+
+model ArticleTag {
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId     String
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+  @@map("article_tags")
+}
+
+model Author {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  bio         String?
+  email       String    @unique
+  position    String?
+  avatar      MediaAsset? @relation("AuthorAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  avatarMediaId String?
+  socials     Json? // { twitter?, instagram?, linkedin?, website? }
+  user        User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId      String? @unique
+  articles    Article[]
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([slug])
+  @@map("authors")
+}
+
+// ---------------------------------------------------------------------------
+// Media library
+// ---------------------------------------------------------------------------
+
+model MediaFolder {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String       @unique
+  parent    MediaFolder? @relation("FolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  parentId  String?
+  children  MediaFolder[] @relation("FolderTree")
+  assets    MediaAsset[]
+  createdAt DateTime     @default(now())
+
+  @@map("media_folders")
+}
+
+model MediaAsset {
+  id           String       @id @default(cuid())
+  kind         AssetKind
+  mimeType     String
+  size         Int // bytes
+  width        Int?
+  height       Int?
+  originalName String
+  storageKey   String @unique // path within the storage adapter
+  alt          String?
+  caption      String?
+  folder       MediaFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  folderId     String?
+  uploadedBy   User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedById String?
+  articlesCover Article[]    @relation("ArticleCover")
+  articlesSocial Article[]   @relation("ArticleSocialImage")
+  categoryImages Category[]   @relation("CategoryImage")
+  authorAvatars  Author[]     @relation("AuthorAvatar")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  @@index([kind])
+  @@index([folderId])
+  @@index([createdAt])
+  @@map("media_assets")
+}
+
+// ---------------------------------------------------------------------------
+// Homepage configuration (singleton)
+// ---------------------------------------------------------------------------
+
+model HomepageConfiguration {
+  id        String   @id @default("default")
+  // shape (validated with zod):
+  // {
+  //   heroArticleId?: string
+  //   secondaryArticleIds: string[]
+  //   breakingArticleIds: string[]
+  //   trendingArticleIds: string[]
+  //   popularOverrideIds: string[]
+  //   categorySlugs: string[] // ordered homepage category sections
+  //   latestLimit: number
+  // }
+  data      Json
+  updatedBy User?    @relation("SiteSettingUpdate", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById String?
+  updatedAt DateTime @updatedAt
+
+  @@map("homepage_configuration")
+}
+
+// ---------------------------------------------------------------------------
+// Audience & inbox
+// ---------------------------------------------------------------------------
+
+model NewsletterSubscriber {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  name           String?
+  status         SubscriberStatus @default(SUBSCRIBED)
+  source         String           @default("website")
+  confirmToken   String?          @unique
+  unsubscribedAt DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status])
+  @@map("newsletter_subscribers")
+}
+
+model ContactSubmission {
+  id        String      @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    InboxStatus @default(NEW)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("contact_submissions")
+}
+
+// ---------------------------------------------------------------------------
+// System
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId     String?
+  action     String // e.g. "article.publish"
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@map("audit_logs")
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique // e.g. "site.general"
+  group     String   @default("general")
+  value     Json
+  updatedBy User?    @relation("SiteSettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById String?
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+  @@map("site_settings")
+}
