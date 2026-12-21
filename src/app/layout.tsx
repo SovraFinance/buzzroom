@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: { default: "BUZZROOM — Stories That Move The Internet.", template: "%s · BUZZROOM" },
   description:
     "BUZZROOM is a next-generation digital magazine covering internet culture, tech, business, entertainment and lifestyle.",
-  metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.AUTH_URL ?? "http://localhost:3000"),
   openGraph: {
     type: "website",
     siteName: "BUZZROOM",

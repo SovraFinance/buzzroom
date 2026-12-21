@@ -41,7 +41,8 @@ test.describe("roles & permissions", () => {
     await row.getByLabel("More actions").click();
     page.once("dialog", (d) => d.accept());
     await row.getByText("Delete").click();
-    await expect(page.locator("text=Deleted")).toBeVisible({ timeout: 30_000 });
+    // the row disappears from the list once deleted
+    await expect(row).toHaveCount(0, { timeout: 30_000 });
   });
 
   test("super admin can reach everything", async ({ page }) => {

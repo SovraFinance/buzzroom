@@ -5,7 +5,7 @@ test.describe("public website", () => {
   test("homepage renders hero, ticker, categories, latest, popular and newsletter", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h2, h1").filter({ hasText: "Featured Stories" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Sections", exact: true })).toBeVisible();
     await expect(page.locator("#newsletter")).toBeVisible();
     // breaking strip or ticker present
     const ticker = page.locator("text=Trending now");

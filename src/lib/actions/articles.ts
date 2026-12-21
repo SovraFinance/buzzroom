@@ -9,7 +9,7 @@ import {
   articleBaseSchema,
   scheduleSchema,
 } from "@/lib/validation";
-import { canEditArticle, canSubmitArticle, canReview, canPublish } from "@/lib/article-access";
+import { canEditArticle, canSubmitArticle, canReview, canPublish, isOwnedByUser } from "@/lib/article-access";
 import { htmlToPlainText, readingTimeMinutes, sanitizeArticleHtml, slugify } from "@/lib/utils";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/audit";
 import type { ArticleStatus } from "@prisma/client";
@@ -82,7 +82,7 @@ export async function createArticle(input: unknown): Promise<ActionResult<{ id: 
       seoTitle: data.seoTitle || null,
       seoDescription: data.seoDescription || null,
       categoryId: data.categoryId!,
-      authorId: data.authorId ?? (await resolveAuthorId(user.id)),
+      authorId: data.authorId || (await resolveAuthorId(user.id)),
       createdById: user.id,
       updatedById: user.id,
       tags: { create: (data.tagIds ?? []).map((tagId) => ({ tagId })) },
@@ -141,8 +141,8 @@ export async function updateArticle(id: string, input: unknown): Promise<ActionR
         socialMediaId: data.socialMediaId !== undefined ? data.socialMediaId || null : undefined,
         seoTitle: data.seoTitle !== undefined ? data.seoTitle || null : undefined,
         seoDescription: data.seoDescription !== undefined ? data.seoDescription || null : undefined,
-        categoryId: data.categoryId ?? undefined,
-        authorId: data.authorId ?? undefined,
+        categoryId: data.categoryId || undefined,
+        authorId: data.authorId || undefined,
         isFeatured: data.isFeatured ?? undefined,
         isBreaking: data.isBreaking ?? undefined,
         updatedById: user.id,
@@ -302,7 +302,7 @@ export async function archiveArticle(id: string): Promise<ActionResult> {
 export async function deleteArticle(id: string): Promise<ActionResult> {
   const { article, user, error } = await loadForTransition(id);
   if (error || !article) return { ok: false, message: error };
-  const allowed = hasPermission(user.role, "articles:delete") && (hasPermission(user.role, "articles:edit:any") || article.authorId === user.id);
+  const allowed = hasPermission(user.role, "articles:delete") && (hasPermission(user.role, "articles:edit:any") || isOwnedByUser(user, article));
   if (!allowed) return { ok: false, message: "You do not have delete permissions." };
 
   // Soft delete: public site stops showing it immediately; media/library untouched.

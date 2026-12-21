@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login, logout, adminLogoutIfPossible } from "./helpers";
+import { ACCOUNTS, login, logout } from "./helpers";
 
 test.describe("admin authentication", () => {
   test("unauthenticated access redirects to login", async ({ page }) => {
@@ -26,8 +26,9 @@ test.describe("admin authentication", () => {
 
   test("logout ends the session", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
-    await adminLogoutIfPossible(page);
-    await page.goto("/admin/settings");
+    await logout(page); // strict: throws if the logout navigation fails
+    // unique URL bypasses bfcache — a real request must hit the protected route
+    await page.goto(`/admin/settings?verify=${Date.now()}`);
     await expect(page).toHaveURL(/\/admin\/login/);
   });
 

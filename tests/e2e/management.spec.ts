@@ -4,13 +4,23 @@ import { ACCOUNTS, login } from "./helpers";
 const stamp = Date.now().toString(36).slice(-6);
 
 test.describe("CMS management features", () => {
-  test("duplicate slugs are rejected", async ({ page }) => {
+  test("duplicate slugs are rejected (auto-uniquified)", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await page.goto("/admin/articles/new");
     await page.fill('input[placeholder="Headline that stops the scroll…"]', "Duplicate Slug Probe");
+    // superadmin can pick author — pick the first real author
+    await page.selectOption("aside select >> nth=1", { index: 1 });
+    await page.selectOption("aside select >> nth=0", { label: "Tech" });
     await page.locator('[data-testid="slug-input"]').fill("the-ai-model-that-writes-your-group-chat-is-making-everyone-paranoid");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("text=/Slug already in use|already exists/i").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("text=Draft created")).toBeVisible({ timeout: 30_000 });
+    // reload: the editor then shows the persisted article with its final slug
+    await page.reload();
+    await expect(page.locator('[data-testid="slug-input"]')).toBeVisible({ timeout: 30_000 });
+    // server guarantees uniqueness: the slug was suffixed instead of colliding
+    const value = await page.locator('[data-testid="slug-input"]').inputValue();
+    expect(value).not.toBe("the-ai-model-that-writes-your-group-chat-is-making-everyone-paranoid");
+    expect(value.startsWith("the-ai-model-that-writes-your-group-chat-is-making-everyone-paranoid-")).toBe(true);
   });
 
   test("scheduled article auto-publishes via the server-side scheduler", async ({ page }) => {
@@ -30,7 +40,14 @@ test.describe("CMS management features", () => {
     await page.getByText("Schedule publication…").click();
     await page.fill('input[type="datetime-local"]', local);
     await page.getByRole("button", { name: "Schedule", exact: true }).click();
-    await expect(page.locator("text=Scheduled for")).toBeVisible({ timeout: 30_000 });
+    // poll the CMS list — the server action chain (save + schedule) completes asynchronously
+    let scheduled = false;
+    for (let i = 0; i < 12 && !scheduled; i++) {
+      await page.waitForTimeout(2000);
+      await page.goto("/admin/articles?status=SCHEDULED");
+      scheduled = await page.getByText(title).isVisible().catch(() => false);
+    }
+    expect(scheduled, "article should appear under the SCHEDULED status filter").toBe(true);
 
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     // poll the public article page — the in-process scheduler publishes without browser help
@@ -73,7 +90,7 @@ test.describe("CMS management features", () => {
     await page.goto("/admin/inbox");
     await expect(page.getByText(`Inbox probe ${stamp}`)).toBeVisible({ timeout: 30_000 });
     await page.getByText(`Inbox probe ${stamp}`).first().click();
-    await page.getByRole("button", { name: "Archive" }).click();
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
     await expect(page.locator("text=Updated")).toBeVisible({ timeout: 30_000 });
   });
 

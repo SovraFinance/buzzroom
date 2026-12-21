@@ -10,7 +10,7 @@ Create `.env` from `.env.example` and set:
 ```
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/buzzroom"
 AUTH_SECRET="<openssl rand -base64 32>"
-AUTH_URL="https://yourdomain.com"
+NEXT_PUBLIC_SITE_URL="https://yourdomain.com"
 CRON_SECRET="<random string>"
 MEDIA_STORAGE_DRIVER="local"
 MEDIA_STORAGE_DIR="/var/lib/buzzroom/uploads"   # persistent volume!

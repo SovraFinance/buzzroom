@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: "npm run start -- -p 3100",
+        command: "npx next start -p 3100",
         url: "http://127.0.0.1:3100/api/search?q=ping",
         reuseExistingServer: false,
         timeout: 180_000,

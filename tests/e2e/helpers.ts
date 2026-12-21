@@ -16,7 +16,14 @@ export async function login(page: Page, email: string, password: string) {
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
-  await page.waitForURL(/\/admin(\/.*)?(\?.*)?$/, { timeout: 30_000 });
+  await page.waitForURL(
+    (url) =>
+      url.pathname.startsWith("/admin") &&
+      !url.pathname.startsWith("/admin/login") &&
+      !url.pathname.startsWith("/admin/forgot-password") &&
+      !url.pathname.startsWith("/admin/reset-password"),
+    { timeout: 30_000 },
+  );
   await page.waitForLoadState("domcontentloaded");
 }
 

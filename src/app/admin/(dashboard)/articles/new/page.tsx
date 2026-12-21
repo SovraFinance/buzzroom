@@ -49,7 +49,7 @@ export default async function NewArticlePage() {
     seoTitle: "",
     seoDescription: "",
     categoryId: "",
-    authorId: canPickAuthor ? "" : defaultAuthor?.id ?? "",
+    authorId: defaultAuthor?.id ?? "",
     tagIds: [],
     isFeatured: false,
     isBreaking: false,
