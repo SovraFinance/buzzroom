@@ -125,7 +125,7 @@ export default async function AdminDashboard() {
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Performance */}
-        <Card className="xl:col-span-2">
+        <Card className="col-span-1 xl:col-span-2">
           <h2 className="mb-4 font-heavy text-lg tracking-tight">Article performance</h2>
           {topArticles.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted">No published articles yet.</p>

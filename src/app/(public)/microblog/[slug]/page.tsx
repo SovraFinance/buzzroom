@@ -49,7 +49,7 @@ export default async function MicroblogPage({ params }: { params: Promise<{ slug
           <span className="mx-1.5 text-line">/</span>
           <Link href="/microblog" className="hover:text-purple">Quick Reads</Link>
           <span className="mx-1.5 text-line">/</span>
-          <span className="truncate text-fg">{mb.title}</span>
+          <span className="inline-block max-w-[55%] truncate align-middle text-fg">{mb.title}</span>
         </nav>
 
         <div className="flex flex-wrap items-center gap-3">

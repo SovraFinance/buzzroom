@@ -42,7 +42,7 @@ export default async function SearchPage({
             name="q"
             defaultValue={query}
             placeholder="Search stories, topics, authors…"
-            className="h-13 flex-1 rounded-full border border-line bg-surface px-6 py-3 text-base outline-none transition-colors focus:border-accent"
+            className="h-13 min-w-0 flex-1 rounded-full border border-line bg-surface px-6 py-3 text-base outline-none transition-colors focus:border-accent"
           />
           <button type="submit" className="rounded-full bg-accent px-6 py-3 font-display font-bold text-white">
             Search

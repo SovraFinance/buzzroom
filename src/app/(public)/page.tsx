@@ -160,10 +160,10 @@ export default async function HomePage() {
           </HeroReveal>
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+            <div className="col-span-1 lg:col-span-8">
               <HeroReveal delay={0.15}>{heroData.hero && <FeatureCard article={heroData.hero} priority className="min-h-[420px] sm:min-h-[540px]" />}</HeroReveal>
             </div>
-            <div className="flex flex-col gap-8 lg:col-span-4">
+            <div className="flex flex-col gap-8 col-span-1 lg:col-span-4">
               {heroData.secondary.slice(0, 2).map((a, i) => (
                 <HeroReveal key={a.id} delay={0.3 + i * 0.12}>
                   <TallCard article={a} />
@@ -180,7 +180,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Buzz now">
         <SectionHeading kicker="Right now" title="Buzz Now" href="/buzz-now" accent="#D9FF57" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+          <div className="col-span-1 lg:col-span-8">
             <ScrollReveal>
               <div className="rounded-3xl bg-tangerine p-1.5">
                 <div className="rounded-[1.35rem] bg-surface p-6">
@@ -212,7 +212,7 @@ export default async function HomePage() {
               </div>
             </ScrollReveal>
           </div>
-          <div className="lg:col-span-4">
+          <div className="col-span-1 lg:col-span-4">
             <ScrollReveal delay={0.1}>
               <div className="rounded-3xl bg-purple p-6 text-white">
                 <p className="mb-4 flex items-center gap-2 font-heavy text-lg tracking-tight">
@@ -438,7 +438,7 @@ export default async function HomePage() {
       {/* ============================ POPULAR ============================= */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Popular this week">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="col-span-1 lg:col-span-7">
             <SectionHeading kicker="Community favorites" title="Popular This Week" accent="#FF65B7" />
             <div className="rounded-3xl border border-line bg-surface p-5">
               {popular.map((a, i) => (
@@ -456,7 +456,7 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          <aside className="lg:col-span-5">
+          <aside className="col-span-1 lg:col-span-5">
             <div className="rounded-3xl bg-lime p-8 text-night">
               <Trophy className="h-8 w-8" />
               <h3 className="mt-4 font-heavy text-2xl leading-tight tracking-tight">Read more. Scroll less.</h3>

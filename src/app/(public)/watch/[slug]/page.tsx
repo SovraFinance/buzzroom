@@ -43,7 +43,7 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
           <span className="mx-1.5 text-line">/</span>
           <Link href="/watch" className="hover:text-cobalt">Watch This</Link>
           <span className="mx-1.5 text-line">/</span>
-          <span className="text-fg">{video.title}</span>
+          <span className="inline-block max-w-[55%] truncate align-middle text-fg">{video.title}</span>
         </nav>
 
         <h1 className="font-heavy text-3xl leading-tight tracking-tight sm:text-4xl">{video.title}</h1>

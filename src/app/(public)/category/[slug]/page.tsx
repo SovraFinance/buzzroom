@@ -56,7 +56,7 @@ export default async function CategoryPage({
           Section
         </p>
         <h1
-          className="font-heavy text-5xl tracking-tight sm:text-6xl"
+          className="font-heavy text-[clamp(1.9rem,8vw,3.75rem)] tracking-tight"
           style={{ color: category.color }}
         >
           {category.name}

@@ -85,7 +85,7 @@ export default async function BuzzNowPage() {
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         {/* Most viewed */}
-        <section className="lg:col-span-7" aria-label="Most read">
+        <section className="col-span-1 lg:col-span-7" aria-label="Most read">
           <SectionHeading kicker="By the numbers" title="Most read today" accent="#FF713D" />
           <div className="rounded-3xl border border-line bg-surface p-5">
             {mostViewed.map((a, i) => (
@@ -112,7 +112,7 @@ export default async function BuzzNowPage() {
         </section>
 
         {/* Topics */}
-        <aside className="lg:col-span-5">
+        <aside className="col-span-1 lg:col-span-5">
           <div className="sticky top-24 space-y-8">
             <div className="rounded-3xl bg-purple p-6 text-white">
               <p className="mb-4 flex items-center gap-2 font-heavy text-lg">

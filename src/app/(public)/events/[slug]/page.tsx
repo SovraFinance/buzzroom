@@ -57,7 +57,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <span className="mx-1.5 text-line">/</span>
           <Link href="/events" className="hover:text-tangerine">What&apos;s On</Link>
           <span className="mx-1.5 text-line">/</span>
-          <span className="text-fg">{event.title}</span>
+          <span className="inline-block max-w-[55%] truncate align-middle text-fg">{event.title}</span>
         </nav>
 
         <div className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-night">
@@ -91,7 +91,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+          <div className="col-span-1 lg:col-span-8">
             <div className="grid grid-cols-1 gap-4 rounded-3xl border border-line bg-surface p-6 sm:grid-cols-3">
               <p className="flex items-start gap-2.5 text-sm">
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-tangerine" />
@@ -128,7 +128,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             )}
           </div>
 
-          <aside className="lg:col-span-4">
+          <aside className="col-span-1 lg:col-span-4">
             <div className="sticky top-24 rounded-3xl bg-night p-6 text-cream">
               <p className="font-heavy text-xl">Going?</p>
               <p className="mt-2 text-sm text-cream/70">

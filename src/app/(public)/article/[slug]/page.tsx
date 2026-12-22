@@ -99,7 +99,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {article.category.name}
           </Link>
           <span className="mx-1.5 text-line">/</span>
-          <span className="truncate text-fg">{article.title}</span>
+          <span className="inline-block max-w-[55%] truncate align-middle text-fg">{article.title}</span>
         </nav>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -166,7 +166,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       {/* Body + sidebar */}
       <div className="mx-auto mt-12 grid grid-cols-1 max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="col-span-1 lg:col-span-8">
           <div id="article-body" className="editorial-body" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.content) }} />
 
           {/* Tags */}
@@ -225,7 +225,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </div>
 
         {/* Sidebar */}
-        <aside className="lg:col-span-4">
+        <aside className="col-span-1 lg:col-span-4">
           <div className="sticky top-24 space-y-8">
             {/* Author card */}
             <div className="rounded-2xl border border-line bg-surface p-6">
