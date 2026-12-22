@@ -2,12 +2,22 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { VideoCardView } from "@/components/public/video-card";
 import { getVideoBySlug, listVideos, type VideoCard } from "@/lib/queries";
 import { ShareButtons } from "@/components/public/share-buttons";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 60;
+
+// ISR: published videos prerender at build; new ones render on demand and cache
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const rows = await prisma.video.findMany({
+    where: { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null },
+    select: { slug: true },
+  });
+  return rows.map((r) => ({ slug: r.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

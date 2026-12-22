@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { sanitizeArticleHtml, formatDate, formatDateTime, absoluteUrl } from "@/lib/utils";
 import { getArticleBySlug, getRelatedArticles, getAdjacentArticles, getPopularArticles } from "@/lib/queries";
 import { CategoryBadge, TallCard, ListRow } from "@/components/public/article-card";
@@ -13,7 +14,17 @@ import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
 // Article pages use ISR (60s) with on-demand invalidation: the publish, unpublish,
 // archive and update actions call revalidatePath("/", "layout"), so freshly published
 // stories appear immediately while steady-state views are served from the CDN edge.
+// generateStaticParams prerenders known slugs at build; unknown/new slugs render on
+// demand and are cached by the ISR fallback.
 export const revalidate = 60;
+
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const articles = await prisma.article.findMany({
+    where: { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null },
+    select: { slug: true },
+  });
+  return articles.map((a) => ({ slug: a.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

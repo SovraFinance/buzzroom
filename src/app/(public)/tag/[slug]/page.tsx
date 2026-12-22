@@ -1,10 +1,17 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { getTagBySlug, listPublishedArticles } from "@/lib/queries";
 import { GridCard } from "@/components/public/article-card";
 
 export const revalidate = 60;
+
+// ISR: tag pages prerender at build; unknown tags render on demand and cache
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const rows = await prisma.tag.findMany({ select: { slug: true } });
+  return rows.map((r) => ({ slug: r.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

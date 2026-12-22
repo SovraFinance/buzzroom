@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { getEventBySlug, listEvents, type EventCard } from "@/lib/queries";
 import { EventCardView } from "@/components/public/event-card";
@@ -9,6 +10,15 @@ import { EVENT_KIND_META } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 60;
+
+// ISR: published events prerender at build; new ones render on demand and cache
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const rows = await prisma.event.findMany({
+    where: { status: "PUBLISHED", publishedAt: { lte: new Date() }, deletedAt: null },
+    select: { slug: true },
+  });
+  return rows.map((r) => ({ slug: r.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
