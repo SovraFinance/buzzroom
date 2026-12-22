@@ -68,18 +68,11 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
   });
 
   async function logout() {
-    // NextAuth v5 beta's client signOut() mishandles CSRF — call the endpoint directly
-    // with a fresh CSRF token, then navigate (its Set-Cookie clears both cookie prefixes)
-    try {
-      const csrf = await fetch("/api/auth/csrf").then((r) => r.json());
-      await fetch("/api/auth/signout", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ csrfToken: csrf.csrfToken, json: "true" }),
-      });
-    } finally {
-      window.location.href = "/admin/login";
-    }
+    // Deterministic cookie clearing via a same-origin navigation: the route expires both
+    // the plain (HTTP) and __Secure- (HTTPS) Auth.js cookie families before redirecting
+    // to /admin/login. A fetch-based NextAuth signout POST is not safe here — its 302
+    // may point at a cross-origin callback URL, where the Set-Cookie clear is dropped.
+    window.location.href = "/api/auth/force-signout";
   }
 
   return (
