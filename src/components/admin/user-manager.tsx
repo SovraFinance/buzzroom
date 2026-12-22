@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Pencil, Trash2, X, ShieldCheck } from "lucide-react";
 import { Button, Card, Field, Input, Select, Toast } from "./ui";
+import { runAdminAction } from "./action-client";
 import { cn } from "@/lib/utils";
 import { createUser, updateUser, deleteUser } from "@/lib/actions/admin";
 import { USER_ROLES } from "@/lib/constants";
@@ -35,6 +36,7 @@ export function UserManager({ users }: { users: UserRow[] }) {
   const [form, setForm] = useState(EMPTY);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
 
@@ -43,9 +45,11 @@ export function UserManager({ users }: { users: UserRow[] }) {
     setTimeout(() => setToast({ message: "", tone }), 3500);
   };
 
+  const reveal = () => setTimeout(() => window.location.reload(), 700);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return; // duplicate-submission guard
     const payload: Record<string, unknown> = {
       name: form.name,
       email: form.email,
@@ -57,8 +61,11 @@ export function UserManager({ users }: { users: UserRow[] }) {
       payload.createAuthorProfile = form.createAuthorProfile;
       payload.position = form.position || null;
     }
-    const res = form.id ? await updateUser(form.id, payload) : await createUser(payload);
-    setBusy(false);
+    const res = await runAdminAction(
+      () => (form.id ? updateUser(form.id, payload) : createUser(payload)),
+      { setBusy, toast: showToast, onLost: reveal },
+    );
+    if (!res) return; // response lost — a reload reveals the committed state
     if (res.ok) {
       setOpen(false);
       showToast(res.message ?? "Saved");
@@ -129,11 +136,19 @@ export function UserManager({ users }: { users: UserRow[] }) {
                       <button
                         onClick={async () => {
                           if (!window.confirm(`Delete user “${u.name}”?`)) return;
-                          const res = await deleteUser(u.id);
+                          if (deletingId) return; // duplicate-submission guard
+                          setDeletingId(u.id);
+                          const res = await runAdminAction(() => deleteUser(u.id), {
+                            setBusy: (b) => setDeletingId(b ? u.id : ""),
+                            toast: showToast,
+                            onLost: reveal,
+                          });
+                          if (!res) return;
                           showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                           if (res.ok) setTimeout(() => window.location.reload(), 700);
                         }}
-                        className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                        disabled={deletingId === u.id}
+                        className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                         aria-label={`Delete ${u.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

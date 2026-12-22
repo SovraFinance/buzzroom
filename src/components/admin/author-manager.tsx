@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { Button, Card, Field, Input, Textarea, Toast } from "./ui";
 import { MediaSelectField, type MediaAssetDTO } from "./media-picker";
+import { runAdminAction } from "./action-client";
 import { slugify } from "@/lib/utils";
 import { createAuthor, updateAuthor, deleteAuthor } from "@/lib/actions/taxonomy";
 
@@ -42,6 +43,7 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
   const [form, setForm] = useState(EMPTY);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
 
@@ -49,6 +51,8 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
     setToast({ message, tone });
     setTimeout(() => setToast({ message: "", tone }), 3500);
   };
+
+  const reveal = () => setTimeout(() => window.location.reload(), 800);
 
   function startEdit(a: AuthorRow) {
     setForm({
@@ -72,7 +76,7 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return; // duplicate-submission guard
     const payload = {
       name: form.name,
       slug: form.slug || undefined,
@@ -90,8 +94,11 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
       },
       isActive: form.isActive,
     };
-    const res = form.id ? await updateAuthor(form.id, payload) : await createAuthor(payload);
-    setBusy(false);
+    const res = await runAdminAction(
+      () => (form.id ? updateAuthor(form.id, payload) : createAuthor(payload)),
+      { setBusy, toast: showToast, onLost: reveal },
+    );
+    if (!res) return; // response lost — a reload reveals the committed state
     if (res.ok) {
       setOpen(false);
       showToast(res.message ?? "Saved");
@@ -130,11 +137,19 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
                 <button
                   onClick={async () => {
                     if (!window.confirm(`Delete author “${a.name}”?`)) return;
-                    const res = await deleteAuthor(a.id);
+                    if (deletingId) return; // duplicate-submission guard
+                    setDeletingId(a.id);
+                    const res = await runAdminAction(() => deleteAuthor(a.id), {
+                      setBusy: (b) => setDeletingId(b ? a.id : ""),
+                      toast: showToast,
+                      onLost: reveal,
+                    });
+                    if (!res) return;
                     showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                     if (res.ok) setTimeout(() => window.location.reload(), 800);
                   }}
-                  className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                  disabled={deletingId === a.id}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                   aria-label={`Delete ${a.name}`}
                 >
                   <Trash2 className="h-4 w-4" />

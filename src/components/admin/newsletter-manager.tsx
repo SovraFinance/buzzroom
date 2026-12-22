@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2, Download, Search } from "lucide-react";
 import { Button, Card, Field, Input, Toast } from "./ui";
+import { runAdminAction } from "./action-client";
 import { formatDate, cn } from "@/lib/utils";
 import { addSubscriber, removeSubscriber } from "@/lib/actions/admin";
 
@@ -21,8 +22,9 @@ export function NewsletterManager({ subscribers }: { subscribers: SubscriberRow[
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+  const [removingId, setRemovingId] = useState("");
 
-  const showToast = (message: string, tone: "success" | "error") => {
+  const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message, tone }), 3500);
   };
@@ -33,9 +35,13 @@ export function NewsletterManager({ subscribers }: { subscribers: SubscriberRow[
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    const res = await addSubscriber({ email, name: name || undefined });
-    setBusy(false);
+    if (busy) return; // duplicate-submission guard
+    const res = await runAdminAction(() => addSubscriber({ email, name: name || undefined }), {
+      setBusy,
+      toast: showToast,
+      onLost: () => setTimeout(() => window.location.reload(), 700),
+    });
+    if (!res) return; // response lost — a reload reveals the committed state
     showToast(res.message ?? (res.ok ? "Added" : "Failed"), res.ok ? "success" : "error");
     if (res.ok) {
       setEmail("");
@@ -101,11 +107,19 @@ export function NewsletterManager({ subscribers }: { subscribers: SubscriberRow[
                   <button
                     onClick={async () => {
                       if (!window.confirm(`Remove ${s.email}?`)) return;
-                      const res = await removeSubscriber(s.id);
+                      if (removingId) return; // duplicate-submission guard
+                      setRemovingId(s.id);
+                      const res = await runAdminAction(() => removeSubscriber(s.id), {
+                        setBusy: (b) => setRemovingId(b ? s.id : ""),
+                        toast: showToast,
+                        onLost: () => setTimeout(() => window.location.reload(), 700),
+                      });
+                      if (!res) return;
                       showToast(res.message ?? (res.ok ? "Removed" : "Failed"), res.ok ? "success" : "error");
                       if (res.ok) setTimeout(() => window.location.reload(), 700);
                     }}
-                    className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                    disabled={removingId === s.id}
+                    className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                     aria-label={`Remove ${s.email}`}
                   >
                     <Trash2 className="h-4 w-4" />

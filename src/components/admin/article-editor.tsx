@@ -215,7 +215,16 @@ export function ArticleEditor({
       const payload = buildPayload();
       const id = article.id ?? createdIdRef.current;
       if (id) {
-        result = await updateArticle(id, payload);
+        try {
+          result = await updateArticle(id, payload);
+        } catch {
+          // lost response — the editor session must survive; autosave and manual
+          // save will retry, and the save state shows the failure honestly
+          setFieldErrors({});
+          setSaveState("error");
+          showToast("The request didn't complete — the draft may still have been saved. Try again.", "error");
+          return { ok: false };
+        }
       } else {
         const creation = createArticle(payload)
           .then((r) => {

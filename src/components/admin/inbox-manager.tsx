@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Trash2, Mail, MailOpen, Archive, Reply } from "lucide-react";
 import { Button, Card, Toast, EmptyState } from "./ui";
+import { runAdminAction } from "./action-client";
 import { formatRelative, cn } from "@/lib/utils";
 import { updateInboxStatus, deleteContactSubmission } from "@/lib/actions/admin";
 
@@ -21,17 +22,27 @@ const FILTERS = ["ALL", "NEW", "READ", "REPLIED", "ARCHIVED"] as const;
 export function InboxManager({ submissions }: { submissions: InboxRow[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
   const [selected, setSelected] = useState<InboxRow | null>(null);
+  const [busyId, setBusyId] = useState("");
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
 
-  const showToast = (message: string, tone: "success" | "error") => {
+  const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message, tone }), 3500);
   };
 
+  const reveal = () => setTimeout(() => window.location.reload(), 700);
+
   const filtered = submissions.filter((s) => filter === "ALL" || s.status === filter);
 
   async function set(id: string, status: "NEW" | "READ" | "REPLIED" | "ARCHIVED") {
-    const res = await updateInboxStatus(id, status);
+    if (busyId) return; // duplicate-submission guard
+    setBusyId(id);
+    const res = await runAdminAction(() => updateInboxStatus(id, status), {
+      setBusy: (b) => setBusyId(b ? id : ""),
+      toast: showToast,
+      onLost: reveal,
+    });
+    if (!res) return; // response lost — a reload reveals the committed state
     showToast(res.message ?? (res.ok ? "Updated" : "Failed"), res.ok ? "success" : "error");
     if (res.ok) setTimeout(() => window.location.reload(), 700);
   }
@@ -101,9 +112,17 @@ export function InboxManager({ submissions }: { submissions: InboxRow[] }) {
                 <Button variant="ghost" onClick={() => set(selected.id, "ARCHIVED")}><Archive className="h-4 w-4" /> Archive</Button>
                 <Button
                   variant="danger"
+                  loading={busyId === selected.id}
                   onClick={async () => {
                     if (!window.confirm("Delete this message permanently?")) return;
-                    const res = await deleteContactSubmission(selected.id);
+                    if (busyId) return; // duplicate-submission guard
+                    setBusyId(selected.id);
+                    const res = await runAdminAction(() => deleteContactSubmission(selected.id), {
+                      setBusy: (b) => setBusyId(b ? selected.id : ""),
+                      toast: showToast,
+                      onLost: reveal,
+                    });
+                    if (!res) return;
                     showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                     if (res.ok) { setSelected(null); setTimeout(() => window.location.reload(), 700); }
                   }}

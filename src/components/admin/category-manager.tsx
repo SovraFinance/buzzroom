@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { Button, Card, Field, Input, Textarea, Select, Toast } from "./ui";
 import { MediaSelectField, type MediaAssetDTO } from "./media-picker";
+import { runAdminAction } from "./action-client";
 import { CATEGORY_COLOR_PRESETS } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 import { createCategory, updateCategory, deleteCategory } from "@/lib/actions/taxonomy";
@@ -43,18 +44,24 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
 
   const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message: "", tone }), 3500);
   };
 
+  const reveal = () => setTimeout(() => window.location.reload(), 800);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return; // duplicate-submission guard
     const payload = { ...form, slug: form.slug || undefined, description: form.description || null, seoTitle: form.seoTitle || null, seoDescription: form.seoDescription || null };
-    const res = form.id ? await updateCategory(form.id, payload) : await createCategory(payload);
-    setBusy(false);
+    const res = await runAdminAction(
+      () => (form.id ? updateCategory(form.id, payload) : createCategory(payload)),
+      { setBusy, toast: showToast, onLost: reveal },
+    );
+    if (!res) return; // response lost — a reload reveals the committed state
     if (res.ok) {
       setOpen(false);
       setForm(EMPTY);
@@ -72,7 +79,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {categories.map((c) => (
-          <Card key={c.id} className="flex flex-col">
+          <Card key={c.id} className={deletingId === c.id ? "flex flex-col opacity-60" : "flex flex-col"}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl font-heavy text-lg text-night" style={{ backgroundColor: c.color }}>
@@ -94,11 +101,19 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
                 <button
                   onClick={async () => {
                     if (!window.confirm(`Delete category “${c.name}”?`)) return;
-                    const res = await deleteCategory(c.id);
+                    if (deletingId) return; // duplicate-submission guard
+                    setDeletingId(c.id);
+                    const res = await runAdminAction(() => deleteCategory(c.id), {
+                      setBusy: (b) => setDeletingId(b ? c.id : ""),
+                      toast: showToast,
+                      onLost: reveal,
+                    });
+                    if (!res) return;
                     showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                     if (res.ok) setTimeout(() => window.location.reload(), 800);
                   }}
-                  className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                  disabled={deletingId === c.id}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                   aria-label={`Delete ${c.name}`}
                 >
                   <Trash2 className="h-4 w-4" />

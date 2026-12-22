@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { Button, Card, Field, Input, Toast } from "./ui";
+import { runAdminAction } from "./action-client";
 import { slugify } from "@/lib/utils";
 import { createTag, updateTag, deleteTag } from "@/lib/actions/taxonomy";
 
@@ -21,12 +22,15 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
 
   const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message: "", tone }), 3500);
   };
+
+  const reveal = () => setTimeout(() => window.location.reload(), 700);
 
   function startEdit(tag: TagRow) {
     setEditing(tag);
@@ -37,10 +41,13 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return; // duplicate-submission guard
     const payload = { name, slug: slug || undefined, description: description || null };
-    const res = editing ? await updateTag(editing.id, payload) : await createTag(payload);
-    setBusy(false);
+    const res = await runAdminAction(
+      () => (editing ? updateTag(editing.id, payload) : createTag(payload)),
+      { setBusy, toast: showToast, onLost: reveal },
+    );
+    if (!res) return; // response lost — a reload reveals the committed state
     if (res.ok) {
       showToast(res.message ?? "Saved");
       setCreating(false);
@@ -86,7 +93,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
           </thead>
           <tbody className="divide-y divide-line">
             {tags.map((t) => (
-              <tr key={t.id} className="hover:bg-surface-2/50">
+              <tr key={t.id} className={deletingId === t.id ? "opacity-60" : "hover:bg-surface-2/50"}>
                 <td className="px-3 py-2.5 font-semibold">#{t.name}</td>
                 <td className="px-3 py-2.5 text-muted">/tag/{t.slug}</td>
                 <td className="px-3 py-2.5">{t.articleCount}</td>
@@ -98,11 +105,19 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
                     <button
                       onClick={async () => {
                         if (!window.confirm(`Delete tag “${t.name}”? Links from articles are removed too.`)) return;
-                        const res = await deleteTag(t.id);
+                        if (deletingId) return; // duplicate-submission guard
+                        setDeletingId(t.id);
+                        const res = await runAdminAction(() => deleteTag(t.id), {
+                          setBusy: (b) => setDeletingId(b ? t.id : ""),
+                          toast: showToast,
+                          onLost: reveal,
+                        });
+                        if (!res) return;
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}
-                      className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                      disabled={deletingId === t.id}
+                      className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                       aria-label={`Delete ${t.name}`}
                     >
                       <Trash2 className="h-4 w-4" />

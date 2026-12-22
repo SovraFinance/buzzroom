@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Pencil, Trash2, X, Send, Eye } from "lucide-react";
 import { Button, Card, Field, Input, Textarea, Toast, StatusBadge, Select } from "./ui";
 import { MediaSelectField, type MediaAssetDTO } from "./media-picker";
+import { runAdminAction } from "./action-client";
 import { slugify } from "@/lib/utils";
 import { createVideo, updateVideo, publishVideo, unpublishVideo, deleteVideo } from "@/lib/actions/experiences";
 
@@ -40,16 +41,18 @@ export function VideoManager({ videos, categories }: { videos: VideoRow[]; categ
   const [editing, setEditing] = useState<EditorData | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
-  const [publishingId, setPublishingId] = useState("");
+  const [actionId, setActionId] = useState("");
 
   const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message: "", tone }), 3500);
   };
 
+  const reveal = () => setTimeout(() => window.location.reload(), 700);
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!editing) return;
+    if (!editing || busy) return; // duplicate-submission guard
     setBusy(true);
     const payload = {
       ...editing,
@@ -59,8 +62,11 @@ export function VideoManager({ videos, categories }: { videos: VideoRow[]; categ
       categoryId: editing.categoryId || null,
       description: editing.description || null,
     };
-    const res = editing.id ? await updateVideo(editing.id, payload) : await createVideo(payload);
-    setBusy(false);
+    const res = await runAdminAction(
+      () => (editing.id ? updateVideo(editing.id, payload) : createVideo(payload)),
+      { setBusy, toast: showToast, onLost: reveal },
+    );
+    if (!res) return; // response lost — a reload reveals the committed state
     if (res.ok) {
       showToast(res.message ?? "Saved");
       setEditing(null);
@@ -87,7 +93,7 @@ export function VideoManager({ videos, categories }: { videos: VideoRow[]; categ
           </thead>
           <tbody className="divide-y divide-line">
             {videos.map((v) => (
-              <tr key={v.id} className={publishingId === v.id ? "opacity-60" : "hover:bg-surface-2/50"}>
+              <tr key={v.id} className={actionId === v.id ? "opacity-60" : "hover:bg-surface-2/50"}>
                 <td className="max-w-[320px] px-4 py-3">
                   <div className="flex items-center gap-3">
                     {v.thumbnailMediaId ? (
@@ -113,18 +119,30 @@ export function VideoManager({ videos, categories }: { videos: VideoRow[]; categ
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1">
                     {v.status !== "PUBLISHED" ? (
-                      <Button variant="ghost" title="Publish" loading={publishingId === v.id} onClick={async () => {
-                        setPublishingId(v.id);
-                        const res = await publishVideo(v.id);
-                        setPublishingId("");
+                      <Button variant="ghost" title="Publish" loading={actionId === v.id} onClick={async () => {
+                        if (actionId) return; // duplicate-submission guard
+                        setActionId(v.id);
+                        const res = await runAdminAction(() => publishVideo(v.id), {
+                          setBusy: (b) => setActionId(b ? v.id : ""),
+                          toast: showToast,
+                          onLost: reveal,
+                        });
+                        if (!res) return;
                         showToast(res.message ?? (res.ok ? "Published" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
                         <Send className="h-4 w-4" />
                       </Button>
                     ) : (
-                      <Button variant="ghost" title="Unpublish" onClick={async () => {
-                        const res = await unpublishVideo(v.id);
+                      <Button variant="ghost" title="Unpublish" loading={actionId === v.id} onClick={async () => {
+                        if (actionId) return; // duplicate-submission guard
+                        setActionId(v.id);
+                        const res = await runAdminAction(() => unpublishVideo(v.id), {
+                          setBusy: (b) => setActionId(b ? v.id : ""),
+                          toast: showToast,
+                          onLost: reveal,
+                        });
+                        if (!res) return;
                         showToast(res.message ?? (res.ok ? "Unpublished" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
@@ -146,11 +164,19 @@ export function VideoManager({ videos, categories }: { videos: VideoRow[]; categ
                     <button
                       onClick={async () => {
                         if (!window.confirm(`Delete “${v.title}”?`)) return;
-                        const res = await deleteVideo(v.id);
+                        if (actionId) return; // duplicate-submission guard
+                        setActionId(v.id);
+                        const res = await runAdminAction(() => deleteVideo(v.id), {
+                          setBusy: (b) => setActionId(b ? v.id : ""),
+                          toast: showToast,
+                          onLost: reveal,
+                        });
+                        if (!res) return;
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}
-                      className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600"
+                      disabled={actionId === v.id}
+                      className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
                       aria-label={`Delete ${v.title}`}
                     >
                       <Trash2 className="h-4 w-4" />

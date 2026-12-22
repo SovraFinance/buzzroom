@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Save, X } from "lucide-react";
 import { Button, Card, Field, Input, Toast, Select } from "./ui";
+import { runAdminAction } from "./action-client";
 import { saveHomepageConfig } from "@/lib/actions/admin";
 import type { HomepageConfig } from "@/lib/settings";
 
@@ -85,15 +86,15 @@ export function HomepageManager({
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
 
-  const showToast = (message: string, tone: "success" | "error") => {
+  const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message, tone }), 3500);
   };
 
   async function save() {
-    setBusy(true);
-    const res = await saveHomepageConfig(form);
-    setBusy(false);
+    if (busy) return; // duplicate-submission guard
+    const res = await runAdminAction(() => saveHomepageConfig(form), { setBusy, toast: showToast });
+    if (!res) return; // response lost — a reload reveals the committed state
     showToast(res.message ?? (res.ok ? "Saved" : "Failed"), res.ok ? "success" : "error");
   }
 

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button, Card, Toast, Input, Field } from "./ui";
 import { type MediaAssetDTO, useMediaLibrary } from "./media-picker";
+import { runAdminAction } from "./action-client";
 import { formatBytes, formatRelative, cn } from "@/lib/utils";
 import { deleteMedia, updateMediaMeta, createMediaFolder, deleteMediaFolder } from "@/lib/actions/media";
 
@@ -39,12 +40,15 @@ export function MediaLibrary({
   const [editing, setEditing] = useState<{ alt: string; caption: string; folderId: string } | null>(null);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" }>({ message: "", tone: "success" });
   const [newFolder, setNewFolder] = useState("");
+  const [folderBusy, setFolderBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+  const [metaBusy, setMetaBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const lib = useMediaLibrary({ open: true, onUploadError: (message) => showToast(message, "error") });
   const [search, setSearch] = useState("");
 
-  const showToast = (message: string, tone: "success" | "error") => {
+  const showToast = (message: string, tone: "success" | "error" = "success") => {
     setToast({ message, tone });
     setTimeout(() => setToast({ message, tone }), 3500);
   };
@@ -56,7 +60,13 @@ export function MediaLibrary({
 
   async function doDelete(asset: MediaAssetDTO) {
     if (!window.confirm(`Delete “${asset.originalName}” permanently?`)) return;
-    const res = await deleteMedia(asset.id);
+    if (deletingId) return; // duplicate-submission guard
+    setDeletingId(asset.id);
+    const res = await runAdminAction(() => deleteMedia(asset.id), {
+      setBusy: (b) => setDeletingId(b ? asset.id : ""),
+      toast: showToast,
+    });
+    if (!res) return; // response lost — refresh the list to reveal the committed state
     showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
     if (res.ok) {
       setSelected(null);
@@ -66,11 +76,17 @@ export function MediaLibrary({
 
   async function saveMeta() {
     if (!selected || !editing) return;
-    const res = await updateMediaMeta(selected.id, {
-      alt: editing.alt || null,
-      caption: editing.caption || null,
-      folderId: editing.folderId || null,
-    });
+    if (metaBusy) return; // duplicate-submission guard
+    const res = await runAdminAction(
+      () =>
+        updateMediaMeta(selected.id, {
+          alt: editing.alt || null,
+          caption: editing.caption || null,
+          folderId: editing.folderId || null,
+        }),
+      { setBusy: setMetaBusy, toast: showToast },
+    );
+    if (!res) return; // response lost — refresh the list to reveal the committed state
     showToast(res.message ?? (res.ok ? "Updated" : "Failed"), res.ok ? "success" : "error");
     if (res.ok) {
       setEditing(null);
@@ -79,8 +95,12 @@ export function MediaLibrary({
   }
 
   async function addFolder() {
-    if (!newFolder.trim()) return;
-    const res = await createMediaFolder({ name: newFolder.trim(), parentId: null });
+    if (!newFolder.trim() || folderBusy) return; // duplicate-submission guard
+    const res = await runAdminAction(() => createMediaFolder({ name: newFolder.trim(), parentId: null }), {
+      setBusy: setFolderBusy,
+      toast: showToast,
+    });
+    if (!res) return; // response lost — a reload reveals the committed state
     showToast(res.message ?? (res.ok ? "Folder created" : "Failed"), res.ok ? "success" : "error");
     if (res.ok && res.data?.id) {
       setFolders((f) => [...f, { id: res.data!.id, name: newFolder.trim() }]);
@@ -131,7 +151,12 @@ export function MediaLibrary({
                   <button
                     onClick={async () => {
                       if (!window.confirm(`Delete folder “${f.name}”?`)) return;
-                      const res = await deleteMediaFolder(f.id);
+                      if (folderBusy) return; // duplicate-submission guard
+                      const res = await runAdminAction(() => deleteMediaFolder(f.id), {
+                        setBusy: setFolderBusy,
+                        toast: showToast,
+                      });
+                      if (!res) return; // response lost — a reload reveals the committed state
                       showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                       if (res.ok) setFolders((prev) => prev.filter((x) => x.id !== f.id));
                     }}
