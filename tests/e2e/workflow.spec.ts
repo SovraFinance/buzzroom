@@ -60,7 +60,8 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
     await page.goto("/admin/articles?status=DRAFT");
     const row = page.locator("tr", { hasText: ARTICLE_TITLE });
     await row.getByTitle("Publish now").click();
-    await expect(page.locator("text=Published")).toBeVisible({ timeout: 30_000 });
+    // the row leaves the DRAFT list once the publish + RSC refresh land
+    await expect(page.locator("tr", { hasText: ARTICLE_TITLE })).toHaveCount(0, { timeout: 60_000 });
     let published = false;
     for (let i = 0; i < 8 && !published; i++) {
       await page.waitForTimeout(1500);

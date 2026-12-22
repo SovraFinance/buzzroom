@@ -40,7 +40,8 @@ test.describe.serial("production deployment verification", () => {
     await page.goto("/admin/articles?status=DRAFT");
     const row = page.locator("tr", { hasText: `Prod Verification ${stamp}` }).first();
     await row.getByTitle("Publish now").click();
-    await expect(page.locator("text=Published")).toBeVisible({ timeout: 60_000 });
+    // the row leaves the DRAFT list once the publish + RSC refresh land
+    await expect(page.locator("tr", { hasText: `Prod Verification ${stamp}` })).toHaveCount(0, { timeout: 60_000 });
     // the autosave race may suffix the slug — read the real slug from the row link
     let visible = false;
     for (let i = 0; i < 10 && !visible; i++) {
