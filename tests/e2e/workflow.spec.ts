@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login, tinyPng } from "./helpers";
+import { ACCOUNTS, login, tinyPng, gotoWithRetry, waitForRowCommitted } from "./helpers";
 
 /**
  * v2 publishing lifecycle (spec 15):
@@ -21,6 +21,9 @@ const QUIZ_TITLE = `Lifecycle Quiz ${stamp}`;
 const EVENT_TITLE = `Lifecycle Event ${stamp}`;
 
 test.describe.serial("BUZZROOM publishing lifecycle", () => {
+  // production serverless + Neon cold starts make individual journeys take a while;
+  // the default 120s test timeout is too tight against the live deployment
+  test.setTimeout(300_000);
   test("01 — admin logs in", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await expect(page.locator("h1, h2").first()).toContainText("Welcome back");
@@ -105,14 +108,14 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
     await form.locator("textarea").nth(2).fill("Slide two: the ending of the demo story.");
     await page.getByRole("button", { name: "Create draft" }).click();
     // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
-    // assert on the refreshed row instead — it only exists once the POST has succeeded
+    // assert on the refreshed row instead — it only exists once the POST has committed
+    expect(await waitForRowCommitted(page, MICROBLOG_TITLE), "microblog row should appear after create").toBe(true);
     const row = page.locator("tr", { hasText: MICROBLOG_TITLE });
-    await expect(row).toBeVisible({ timeout: 180_000 });
     // publish (the badge flip proves the publish committed after the auto-reload)
     await row.getByTitle("Publish").click();
     await expect(row.getByText("Published")).toBeVisible({ timeout: 180_000 });
     // public
-    await page.goto("/microblog");
+    await gotoWithRetry(page, "/microblog");
     await expect(page.getByText(MICROBLOG_TITLE).first()).toBeVisible({ timeout: 90_000 });
     await page.locator(`a[href='/microblog/${MICROBLOG_TITLE.toLowerCase().replace(/[^a-z0-9]+/g, "-")}']`).first().click();
     await page.waitForLoadState("domcontentloaded");
@@ -120,7 +123,7 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
     await expect(page.getByText("Slide one")).toBeVisible();
 
     // cleanup: keep demo data free of probe content
-    await page.goto("/admin/microblogs");
+    await gotoWithRetry(page, "/admin/microblogs");
     const probeRow = page.locator("tr", { hasText: MICROBLOG_TITLE });
     page.once("dialog", (d) => d.accept());
     await probeRow.getByLabel(`Delete ${MICROBLOG_TITLE}`).click();
@@ -148,23 +151,23 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
     await form.locator('input[type="radio"]').first().check();
     await page.getByRole("button", { name: "Create draft" }).click();
     // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
-    // assert on the refreshed row instead — it only exists once the POST has succeeded
+    // assert on the refreshed row instead — it only exists once the POST has committed
+    expect(await waitForRowCommitted(page, QUIZ_TITLE), "quiz row should appear after create").toBe(true);
     const row = page.locator("tr", { hasText: QUIZ_TITLE });
-    await expect(row).toBeVisible({ timeout: 180_000 });
     // publish (the badge flip proves the publish committed after the auto-reload)
     await row.getByTitle("Publish").click();
     await expect(row.getByText("Published")).toBeVisible({ timeout: 180_000 });
 
     // visitor plays it
     const slug = QUIZ_TITLE.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    await page.goto(`/quiz/${slug}`);
+    await gotoWithRetry(page, `/quiz/${slug}`);
     await page.getByRole("button", { name: /Start quiz/i }).click();
     await page.locator("div.grid.gap-3 > button").first().click(); // answer "4" (correct)
     await expect(page.getByText("Demo Winner")).toBeVisible({ timeout: 90_000 });
     await expect(page.locator("text=/Your score/i")).toBeVisible();
 
     // cleanup: keep demo data free of probe content
-    await page.goto("/admin/quizzes");
+    await gotoWithRetry(page, "/admin/quizzes");
     const probeRow = page.locator("tr", { hasText: QUIZ_TITLE });
     page.once("dialog", (d) => d.accept());
     await probeRow.getByLabel(`Delete ${QUIZ_TITLE}`).click();
@@ -184,18 +187,18 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
     await form.locator("input[placeholder='Jersey City, NJ']").fill("Test City, TC");
     await page.getByRole("button", { name: "Create draft" }).click();
     // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
-    // assert on the refreshed row instead — it only exists once the POST has succeeded
+    // assert on the refreshed row instead — it only exists once the POST has committed
+    expect(await waitForRowCommitted(page, EVENT_TITLE), "event row should appear after create").toBe(true);
     const row = page.locator("tr", { hasText: EVENT_TITLE });
-    await expect(row).toBeVisible({ timeout: 180_000 });
     // publish (the badge flip proves the publish committed after the auto-reload)
     await row.getByTitle("Publish").click();
     await expect(row.getByText("Published")).toBeVisible({ timeout: 180_000 });
     // public
-    await page.goto("/events");
+    await gotoWithRetry(page, "/events");
     await expect(page.getByText(EVENT_TITLE).first()).toBeVisible({ timeout: 90_000 });
 
     // cleanup: keep demo data free of probe content
-    await page.goto("/admin/events");
+    await gotoWithRetry(page, "/admin/events");
     const probeRow = page.locator("tr", { hasText: EVENT_TITLE });
     page.once("dialog", (d) => d.accept());
     await probeRow.getByLabel(`Delete ${EVENT_TITLE}`).click();

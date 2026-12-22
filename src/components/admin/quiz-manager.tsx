@@ -93,7 +93,17 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
         minScore: editing.kind === "KNOWLEDGE" ? (r.minScore ?? 0) : null,
       })),
     };
-    const res = editing.id ? await updateQuiz(editing.id, payload) : await createQuiz(payload);
+    let res: { ok: boolean; message?: string };
+    try {
+      res = editing.id ? await updateQuiz(editing.id, payload) : await createQuiz(payload);
+    } catch {
+      // the action response can be lost when the serverless function is recycled —
+      // the change may still have been committed, so reload to reveal the real state
+      setBusy(false);
+      showToast("The request didn't complete — reloading to check whether it was saved.", "error");
+      setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
     setBusy(false);
     if (res.ok) {
       showToast(res.message ?? "Saved");
@@ -157,7 +167,15 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                     {q.status !== "PUBLISHED" ? (
                       <Button variant="ghost" title="Publish" loading={publishingId === q.id} onClick={async () => {
                         setPublishingId(q.id);
-                        const res = await publishQuiz(q.id);
+                        let res: Awaited<ReturnType<typeof publishQuiz>>;
+                        try {
+                          res = await publishQuiz(q.id);
+                        } catch {
+                          setPublishingId("");
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         setPublishingId("");
                         showToast(res.message ?? (res.ok ? "Published" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
@@ -166,7 +184,14 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                       </Button>
                     ) : (
                       <Button variant="ghost" title="Unpublish" onClick={async () => {
-                        const res = await unpublishQuiz(q.id);
+                        let res: Awaited<ReturnType<typeof unpublishQuiz>>;
+                        try {
+                          res = await unpublishQuiz(q.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Unpublished" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
@@ -187,8 +212,15 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                     </button>
                     <button
                       onClick={async () => {
-                        if (!window.confirm(`Delete “${q.title}”? Attempts are removed too.`)) return;
-                        const res = await deleteQuiz(q.id);
+                        if (!window.confirm(`Delete "${q.title}"? Attempts are removed too.`)) return;
+                        let res: Awaited<ReturnType<typeof deleteQuiz>>;
+                        try {
+                          res = await deleteQuiz(q.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}

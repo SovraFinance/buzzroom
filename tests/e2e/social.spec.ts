@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login } from "./helpers";
+import { ACCOUNTS, login, gotoWithRetry, waitForRowCommitted } from "./helpers";
 
 const stamp = Date.now().toString(36).slice(-6);
 
 test.describe("Social Buzz — social media integration", () => {
+  test.setTimeout(300_000);
   test("homepage renders all three social subsections with real content", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("YouTube — Watch Now")).toBeVisible();
@@ -84,15 +85,15 @@ test.describe("Social Buzz — social media integration", () => {
     await form.locator("input").nth(4).fill("https://www.youtube.com/@wizkhalifamusic9871");
     await page.getByRole("button", { name: "Add to feed" }).click();
     // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
-    // assert on the refreshed row instead — it only exists once the POST has succeeded
-    const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
-    await expect(row).toBeVisible({ timeout: 180_000 });
+    // assert on the refreshed row instead — it only exists once the POST has committed
+    expect(await waitForRowCommitted(page, `CMS Social Probe ${stamp}`), "social entry row should appear after add").toBe(true);
 
     // entry exists and is published by default
-    await page.goto("/admin/social/youtube");
+    await gotoWithRetry(page, "/admin/social/youtube");
     await expect(page.getByText(`CMS Social Probe ${stamp}`)).toBeVisible();
 
     // delete it again — register the dialog handler before clicking the trash button
+    const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
     page.once("dialog", (d) => d.accept());
     await row.getByLabel(`Delete CMS Social Probe ${stamp}`).click();
     await expect(row).toHaveCount(0, { timeout: 30_000 });

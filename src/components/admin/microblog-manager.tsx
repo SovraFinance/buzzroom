@@ -84,7 +84,17 @@ export function MicroblogManager({
       coverMediaId: editing.coverMediaId,
       slides: editing.slides.map((s) => ({ title: s.title || null, body: s.body, mediaId: s.mediaId })),
     };
-    const res = editing.id ? await updateMicroblog(editing.id, payload) : await createMicroblog(payload);
+    let res: { ok: boolean; message?: string };
+    try {
+      res = editing.id ? await updateMicroblog(editing.id, payload) : await createMicroblog(payload);
+    } catch {
+      // the action response can be lost when the serverless function is recycled —
+      // the change may still have been committed, so reload to reveal the real state
+      setBusy(false);
+      showToast("The request didn't complete — reloading to check whether it was saved.", "error");
+      setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
     setBusy(false);
     if (res.ok) {
       showToast(res.message ?? "Saved");
@@ -143,7 +153,15 @@ export function MicroblogManager({
                     {m.status !== "PUBLISHED" ? (
                       <Button variant="ghost" title="Publish" loading={publishingId === m.id} onClick={async () => {
                         setPublishingId(m.id);
-                        const res = await publishMicroblog(m.id);
+                        let res: Awaited<ReturnType<typeof publishMicroblog>>;
+                        try {
+                          res = await publishMicroblog(m.id);
+                        } catch {
+                          setPublishingId("");
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         setPublishingId("");
                         showToast(res.message ?? (res.ok ? "Published" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
@@ -152,7 +170,14 @@ export function MicroblogManager({
                       </Button>
                     ) : (
                       <Button variant="ghost" title="Unpublish" onClick={async () => {
-                        const res = await unpublishMicroblog(m.id);
+                        let res: Awaited<ReturnType<typeof unpublishMicroblog>>;
+                        try {
+                          res = await unpublishMicroblog(m.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Unpublished" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
@@ -181,7 +206,14 @@ export function MicroblogManager({
                     <button
                       onClick={async () => {
                         if (!window.confirm(`Delete “${m.title}”?`)) return;
-                        const res = await deleteMicroblog(m.id);
+                        let res: Awaited<ReturnType<typeof deleteMicroblog>>;
+                        try {
+                          res = await deleteMicroblog(m.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}

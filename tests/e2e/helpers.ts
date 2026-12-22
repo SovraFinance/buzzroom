@@ -55,3 +55,43 @@ export async function adminLogoutIfPossible(page: Page) {
     /* ignore */
   }
 }
+
+/**
+ * Navigate with a retry: on production, a goto can be aborted (net::ERR_ABORTED) when
+ * the app's own auto-reload timer fires at the same moment. The retry lands cleanly.
+ */
+export async function gotoWithRetry(page: Page, url: string, attempts = 3) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      await page.goto(url, { waitUntil: "load", timeout: 60_000 });
+      return;
+    } catch (error) {
+      const message = String(error);
+      const retriable = message.includes("ERR_ABORTED") || message.includes("ERR_NETWORK_CHANGED");
+      if (!retriable || i === attempts - 1) throw error;
+      await page.waitForTimeout(2000);
+    }
+  }
+}
+
+/**
+ * Wait for a table row that only appears once a server action has committed AND the
+ * manager's auto-reload has landed. On slow runs the action response can be lost
+ * (serverless recycle) while the write still commits — force one reload near the end
+ * to pick up the committed state instead of failing on a row that exists server-side.
+ */
+export async function waitForRowCommitted(page: Page, title: string, timeoutMs = 180_000) {
+  const row = page.locator("tr", { hasText: title });
+  const deadline = Date.now() + timeoutMs;
+  let reloaded = false;
+  while (Date.now() < deadline) {
+    if (await row.isVisible().catch(() => false)) return true;
+    if (!reloaded && Date.now() > deadline - 45_000) {
+      // no sign of the row and the app didn't reload on its own — check the committed state
+      await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {});
+      reloaded = true;
+    }
+    await page.waitForTimeout(2000);
+  }
+  return await row.isVisible().catch(() => false);
+}

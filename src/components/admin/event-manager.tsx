@@ -73,7 +73,17 @@ export function EventManager({ events }: { events: EventRow[] }) {
       ticketUrl: editing.ticketUrl || null,
       description: editing.description || null,
     };
-    const res = editing.id ? await updateEvent(editing.id, payload) : await createEvent(payload);
+    let res: { ok: boolean; message?: string };
+    try {
+      res = editing.id ? await updateEvent(editing.id, payload) : await createEvent(payload);
+    } catch {
+      // the action response can be lost when the serverless function is recycled —
+      // the change may still have been committed, so reload to reveal the real state
+      setBusy(false);
+      showToast("The request didn't complete — reloading to check whether it was saved.", "error");
+      setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
     setBusy(false);
     if (res.ok) {
       showToast(res.message ?? "Saved");
@@ -131,7 +141,15 @@ export function EventManager({ events }: { events: EventRow[] }) {
                     {ev.status !== "PUBLISHED" ? (
                       <Button variant="ghost" title="Publish" loading={publishingId === ev.id} onClick={async () => {
                         setPublishingId(ev.id);
-                        const res = await publishEvent(ev.id);
+                        let res: Awaited<ReturnType<typeof publishEvent>>;
+                        try {
+                          res = await publishEvent(ev.id);
+                        } catch {
+                          setPublishingId("");
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         setPublishingId("");
                         showToast(res.message ?? (res.ok ? "Published" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
@@ -140,7 +158,14 @@ export function EventManager({ events }: { events: EventRow[] }) {
                       </Button>
                     ) : (
                       <Button variant="ghost" title="Unpublish" onClick={async () => {
-                        const res = await unpublishEvent(ev.id);
+                        let res: Awaited<ReturnType<typeof unpublishEvent>>;
+                        try {
+                          res = await unpublishEvent(ev.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Unpublished" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
@@ -162,7 +187,14 @@ export function EventManager({ events }: { events: EventRow[] }) {
                     <button
                       onClick={async () => {
                         if (!window.confirm(`Delete “${ev.title}”?`)) return;
-                        const res = await deleteEvent(ev.id);
+                        let res: Awaited<ReturnType<typeof deleteEvent>>;
+                        try {
+                          res = await deleteEvent(ev.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}

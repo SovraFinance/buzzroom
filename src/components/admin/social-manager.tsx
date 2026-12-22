@@ -96,7 +96,17 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
       durationLabel: editing.durationLabel || null,
       categoryId: editing.categoryId || null,
     };
-    const res = editing.id ? await updateSocialPost(editing.id, payload) : await createSocialPost(payload);
+    let res: { ok: boolean; message?: string };
+    try {
+      res = editing.id ? await updateSocialPost(editing.id, payload) : await createSocialPost(payload);
+    } catch {
+      // the action response can be lost when the serverless function is recycled —
+      // the change may still have been committed, so reload to reveal the real state
+      setBusy(false);
+      showToast("The request didn't complete — reloading to check whether it was saved.", "error");
+      setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
     setBusy(false);
     if (res.ok) {
       showToast(res.message ?? "Saved");
@@ -154,7 +164,15 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
                     {entry.status !== "PUBLISHED" ? (
                       <Button variant="ghost" title="Publish" loading={busyId === entry.id} onClick={async () => {
                         setBusyId(entry.id);
-                        const res = await publishSocialPost(entry.id);
+                        let res: Awaited<ReturnType<typeof publishSocialPost>>;
+                        try {
+                          res = await publishSocialPost(entry.id);
+                        } catch {
+                          setBusyId("");
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         setBusyId("");
                         showToast(res.message ?? (res.ok ? "Published" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
@@ -163,7 +181,14 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
                       </Button>
                     ) : (
                       <Button variant="ghost" title="Unpublish" onClick={async () => {
-                        const res = await unpublishSocialPost(entry.id);
+                        let res: Awaited<ReturnType<typeof unpublishSocialPost>>;
+                        try {
+                          res = await unpublishSocialPost(entry.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Unpublished" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}>
@@ -187,7 +212,14 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
                     <button
                       onClick={async () => {
                         if (!window.confirm(`Delete “${entry.title}” from the social feed?`)) return;
-                        const res = await deleteSocialPost(entry.id);
+                        let res: Awaited<ReturnType<typeof deleteSocialPost>>;
+                        try {
+                          res = await deleteSocialPost(entry.id);
+                        } catch {
+                          showToast("The request didn't complete — reloading to check whether it went through.", "error");
+                          setTimeout(() => window.location.reload(), 1200);
+                          return;
+                        }
                         showToast(res.message ?? (res.ok ? "Deleted" : "Failed"), res.ok ? "success" : "error");
                         if (res.ok) setTimeout(() => window.location.reload(), 700);
                       }}

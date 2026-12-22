@@ -79,7 +79,17 @@ export function ArticlesTable({
 
   async function act(id: string, fn: () => Promise<ActionResult<unknown>>, refresh = true) {
     setBusyId(id);
-    const res = await fn();
+    let res: ActionResult<unknown>;
+    try {
+      res = await fn();
+    } catch {
+      // the action response can be lost when the serverless function is recycled —
+      // the change may still have been committed, so refresh to reveal the real state
+      setBusyId("");
+      showToast("The request didn't complete — refreshing to check whether it went through.", "error");
+      if (refresh) startTransition(() => router.refresh());
+      return { ok: false, message: "The request didn't complete." };
+    }
     setBusyId("");
     showToast(res.message ?? (res.ok ? "Done" : "Failed"), res.ok ? "success" : "error");
     if (res.ok && refresh) startTransition(() => router.refresh());

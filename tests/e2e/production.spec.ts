@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login } from "./helpers";
-import { tinyPng } from "./helpers";
+import { ACCOUNTS, login, tinyPng } from "./helpers";
 
 const stamp = Date.now().toString(36).slice(-6);
 
@@ -9,6 +8,8 @@ const stamp = Date.now().toString(36).slice(-6);
  * E2E_BASE_URL. Only non-destructive journeys + a reversible probe article.
  */
 test.describe.serial("production deployment verification", () => {
+  // production serverless + Neon cold starts make individual journeys take a while
+  test.setTimeout(300_000);
   test("P01 — CMS login works on production", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await expect(page.locator("h1, h2").first()).toContainText("Welcome back");
