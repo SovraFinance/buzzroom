@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategoryBySlug, listPublishedArticles } from "@/lib/queries";
+import { getCategorySlideshow } from "@/lib/slideshows";
 import { FeatureCard, GridCard, CompactCard } from "@/components/public/article-card";
+import { EditorialSlideshow } from "@/components/public/editorial-slideshow";
 import { SectionHeading } from "@/components/public/section-heading";
 import { NewsletterForm } from "@/components/public/newsletter-form";
 
@@ -36,11 +38,23 @@ export default async function CategoryPage({
   const category = await getCategoryBySlug(slug);
   if (!category || !category.isActive) notFound();
 
-  const { items, total } = await listPublishedArticles({ categorySlug: slug, page, perPage: PER_PAGE });
+  // The category's own editorial slideshow (independent from every other category).
+  const slideshow = await getCategorySlideshow(category.id);
+  const slideArticleIds = slideshow?.slides.map((s) => s.articleId) ?? [];
+  const showSlideshow = page === 1 && !!slideshow && slideshow.slides.length > 0;
+
+  const { items, total } = await listPublishedArticles({
+    categorySlug: slug,
+    page,
+    perPage: PER_PAGE,
+    // a story shown in the slideshow shouldn't repeat in the grid below it
+    excludeIds: slideArticleIds.length > 0 ? slideArticleIds : undefined,
+  });
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   const [lead, ...rest] = items;
-  const gridItems = rest.slice(0, 6);
+  // when the slideshow fills the featured slot, every listed story flows into the grid
+  const gridItems = showSlideshow ? items : rest.slice(0, 6);
   const railItems = rest.slice(6);
 
   return (
@@ -69,19 +83,25 @@ export default async function CategoryPage({
         </p>
       </header>
 
-      {items.length === 0 ? (
+      {items.length === 0 && !showSlideshow ? (
         <div className="rounded-3xl border border-line bg-surface p-16 text-center">
           <h2 className="font-heavy text-2xl">Nothing here yet</h2>
           <p className="mt-2 text-muted">This section is waiting for its first story.</p>
         </div>
       ) : (
         <>
-          {/* Featured story of the category */}
-          {page === 1 && lead && (
-            <section className="mb-14" aria-label={`${category.name} featured`}>
-              <FeatureCard article={lead} priority className="min-h-[420px]" />
+          {/* Featured story of the category — CMS slideshow when configured, editorial lead otherwise */}
+          {page === 1 && (showSlideshow && slideshow ? (
+            <section className="mb-14" aria-label={`${category.name} featured stories`}>
+              <EditorialSlideshow data={slideshow} className="min-h-[420px]" />
             </section>
-          )}
+          ) : (
+            lead && (
+              <section className="mb-14" aria-label={`${category.name} featured`}>
+                <FeatureCard article={lead} priority className="min-h-[420px]" />
+              </section>
+            )
+          ))}
 
           {/* Article grid */}
           {gridItems.length > 0 && (

@@ -342,3 +342,34 @@ export const resetPasswordSchema = z.object({
   token: z.string().min(10),
   password: z.string().min(10, "Use at least 10 characters"),
 });
+
+// ---------------------------------------------------------------------------
+// Slideshows (homepage hero + per-category featured stories)
+// ---------------------------------------------------------------------------
+
+export const slideshowSettingsSchema = z.object({
+  autoplayEnabled: z.boolean().default(true),
+  autoplayInterval: z.coerce.number().int().min(3).max(15).default(5),
+  transitionType: z.enum(["slide", "fade"]).default("slide"),
+  isActive: z.boolean().default(true),
+});
+
+export const slideshowSlideInputSchema = z.object({
+  articleId: z.string().trim().min(1),
+  customTitle: z.string().trim().max(160).optional().nullable(),
+  customSubtitle: z.string().trim().max(300).optional().nullable(),
+  eyebrow: z.string().trim().max(60).optional().nullable(),
+  displayImageMediaId: z.string().trim().optional().nullable(),
+  isActive: z.boolean().default(true),
+  startsAt: z.string().datetime({ offset: true }).optional().nullable(),
+  endsAt: z.string().datetime({ offset: true }).optional().nullable(),
+});
+
+export const slideshowSlideUpdateSchema = slideshowSlideInputSchema
+  .omit({ articleId: true })
+  .partial();
+
+export const slideshowReorderSchema = z.object({
+  slideshowId: z.string().trim().min(1),
+  slideIds: z.array(z.string().trim().min(1)).min(1).max(20),
+});

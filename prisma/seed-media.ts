@@ -6,6 +6,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { seedSlideshows } from "./seed-slideshows-shared";
 import { randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
@@ -2684,6 +2685,8 @@ async function main() {
     prisma.mediaFolder.deleteMany(),
     prisma.newsletterSubscriber.deleteMany(),
     prisma.contactSubmission.deleteMany(),
+    prisma.slideshowSlide.deleteMany(),
+    prisma.slideshow.deleteMany(),
     prisma.homepageConfiguration.deleteMany(),
     prisma.siteSetting.deleteMany(),
     prisma.passwordResetToken.deleteMany(),
@@ -3189,6 +3192,10 @@ async function main() {
   });
 
   console.log(`✔ Seed complete: ${createdArticles.length} published articles (+3 workflow demos), ${CATEGORIES.length} categories, ${AUTHORS.length} authors, ${MICROBLOGS.length} microblogs, ${QUIZZES.length} quizzes, ${EVENTS.length} events, ${VIDEOS.length} videos, ${SOCIAL_POSTS.length} verified social entries.`);
+
+  // editorial slideshows (homepage hero + category featured stories)
+  const slides = await seedSlideshows(prisma);
+  console.log(`✔ Slideshows: ${slides.created} seeded${slides.skipped.length ? `, skipped: ${slides.skipped.join("; ")}` : ""}`);
   console.log("  CMS demo accounts: superadmin@buzzroom.test / Admin!2026 · editor@buzzroom.test / Editor!2026 · author@buzzroom.test / Author!2026");
 }
 

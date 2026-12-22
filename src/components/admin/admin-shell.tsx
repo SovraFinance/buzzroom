@@ -25,6 +25,7 @@ import {
   Gamepad2,
   CalendarDays,
   Video as VideoIcon,
+  GalleryHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ const NAV = [
   { href: "/admin/media", label: "Media", icon: ImageIcon, perm: "all" },
   { href: "/admin/social", label: "Social", icon: AtSign, perm: "all" },
   { href: "/admin/homepage", label: "Homepage", icon: Home, perm: "homepage" },
+  { href: "/admin/slideshows", label: "Slideshow", icon: GalleryHorizontal, perm: "homepage" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, perm: "admin" },
   { href: "/admin/tags", label: "Tags", icon: Tags, perm: "admin" },
   { href: "/admin/authors", label: "Authors", icon: Users, perm: "admin" },

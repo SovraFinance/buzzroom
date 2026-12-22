@@ -14,9 +14,11 @@ import {
   ARTICLE_CARD_INCLUDE,
   publishedWhere,
 } from "@/lib/queries";
+import { getHomepageSlideshow } from "@/lib/slideshows";
 import { prisma } from "@/lib/db";
 import { getHomepageConfig } from "@/lib/settings";
 import { FeatureCard, TallCard, GridCard } from "@/components/public/article-card";
+import { EditorialSlideshow } from "@/components/public/editorial-slideshow";
 import { SectionHeading } from "@/components/public/section-heading";
 import { TrendingTicker } from "@/components/public/trending-ticker";
 import { NewsletterForm } from "@/components/public/newsletter-form";
@@ -37,7 +39,7 @@ const INTERNET_TAGS = ["web-culture", "virality", "social-media"];
 
 export default async function HomePage() {
   const config = await getHomepageConfig();
-  const [heroData, ticker, microblogs, quizzes, events, videos, socialRows] = await Promise.all([
+  const [heroData, ticker, microblogs, quizzes, events, videos, socialRows, slideshow] = await Promise.all([
     getHeroArticles(config),
     getTrendingTickerItems(),
     listMicroblogs(8, config.microblogIds.length ? config.microblogIds : undefined).then((items) =>
@@ -51,6 +53,7 @@ export default async function HomePage() {
       orderBy: [{ platform: "asc" }, { isFeatured: "desc" }, { displayOrder: "asc" }],
       take: 15,
     }),
+    getHomepageSlideshow(),
   ]);
 
   const social = groupSocial(socialRows);
@@ -161,7 +164,13 @@ export default async function HomePage() {
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="col-span-1 lg:col-span-8">
-              <HeroReveal delay={0.15}>{heroData.hero && <FeatureCard article={heroData.hero} priority className="min-h-[420px] sm:min-h-[540px]" />}</HeroReveal>
+              <HeroReveal delay={0.15}>
+                {slideshow && slideshow.slides.length > 0 ? (
+                  <EditorialSlideshow data={slideshow} className="min-h-[420px] sm:min-h-[540px]" />
+                ) : (
+                  heroData.hero && <FeatureCard article={heroData.hero} priority className="min-h-[420px] sm:min-h-[540px]" />
+                )}
+              </HeroReveal>
             </div>
             <div className="flex flex-col gap-8 col-span-1 lg:col-span-4">
               {heroData.secondary.slice(0, 2).map((a, i) => (

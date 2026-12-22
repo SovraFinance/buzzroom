@@ -178,6 +178,7 @@ model Article {
   updatedById    String?
   tags           ArticleTag[]
   revisions      ArticleRevision[]
+  slideshowSlides SlideshowSlide[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   deletedAt      DateTime?
@@ -227,6 +228,7 @@ model Category {
   microblogs     Microblog[]
   videos         Video[]
   socialPosts    SocialPost[]
+  slideshows     Slideshow[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -325,6 +327,7 @@ model MediaAsset {
   quizResultImages QuizResult[] @relation("QuizResultImage")
   eventCovers     Event[]     @relation("EventCover")
   videoThumbnails Video[]     @relation("VideoThumbnail")
+  slideshowImages SlideshowSlide[] @relation("SlideshowSlideImage")
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   deletedAt    DateTime?
@@ -371,6 +374,58 @@ model HomepageConfiguration {
   updatedAt DateTime @updatedAt
 
   @@map("homepage_configuration")
+}
+
+// ---------------------------------------------------------------------------
+// Editorial slideshows (homepage hero + per-category featured stories)
+// ---------------------------------------------------------------------------
+
+enum SlideshowPlacement {
+  HOMEPAGE
+  CATEGORY
+}
+
+model Slideshow {
+  id               String             @id @default(cuid())
+  placement        SlideshowPlacement @default(HOMEPAGE)
+  category         Category?          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId       String?
+  autoplayEnabled  Boolean            @default(true)
+  autoplayInterval Int                @default(5) // seconds between slides
+  transitionType   String             @default("slide") // "slide" | "fade"
+  isActive         Boolean            @default(true)
+  slides           SlideshowSlide[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([categoryId, placement])
+  @@index([isActive, placement])
+  @@map("slideshows")
+}
+
+model SlideshowSlide {
+  id                  String      @id @default(cuid())
+  slideshow           Slideshow   @relation(fields: [slideshowId], references: [id], onDelete: Cascade)
+  slideshowId         String
+  article             Article     @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId           String
+  customTitle         String? // falls back to the article title
+  customSubtitle      String? // falls back to the article excerpt
+  eyebrow             String? // optional kicker above the headline
+  displayImage        MediaAsset? @relation("SlideshowSlideImage", fields: [displayImageMediaId], references: [id], onDelete: SetNull)
+  displayImageMediaId String?
+  displayOrder        Int         @default(0)
+  isActive            Boolean     @default(true)
+  startsAt            DateTime?
+  endsAt              DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  deletedAt           DateTime?
+
+  @@unique([slideshowId, articleId])
+  @@index([slideshowId, displayOrder])
+  @@index([isActive])
+  @@map("slideshow_slides")
 }
 
 // ---------------------------------------------------------------------------
