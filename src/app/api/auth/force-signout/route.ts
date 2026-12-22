@@ -20,6 +20,7 @@ export async function GET() {
   ];
   for (const prefix of prefixes) {
     for (const suffix of suffixes) {
+      const isSecure = prefix.startsWith("__Secure-");
       response.cookies.set({
         name: `${prefix}.${suffix}`,
         value: "",
@@ -27,6 +28,7 @@ export async function GET() {
         expires: expired,
         httpOnly: true,
         sameSite: "lax",
+        ...(isSecure ? { secure: true } : {}),
       });
     }
   }
