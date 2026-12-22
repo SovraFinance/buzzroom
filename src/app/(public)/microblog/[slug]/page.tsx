@@ -93,7 +93,7 @@ export default async function MicroblogPage({ params }: { params: Promise<{ slug
       {related.length > 0 && (
         <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6" aria-label="More quick reads">
           <h2 className="mb-6 font-heavy text-2xl tracking-tight">More Quick Reads</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {related.map((m) => (
               <Link key={m.id} href={`/microblog/${m.slug}`} className="group rounded-2xl border border-line bg-surface p-5 transition-all hover:-translate-y-1 hover:border-purple">
                 <span className="rounded-full bg-purple/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-purple">

@@ -165,7 +165,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       )}
 
       {/* Body + sidebar */}
-      <div className="mx-auto mt-12 grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
+      <div className="mx-auto mt-12 grid grid-cols-1 max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <div id="article-body" className="editorial-body" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.content) }} />
 
@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           )}
 
           {/* Prev / next */}
-          <nav className="mt-12 grid gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="Article navigation">
+          <nav className="mt-12 grid grid-cols-1 gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="Article navigation">
             {adjacent.prev ? (
               <Link
                 href={`/article/${adjacent.prev.slug}`}
@@ -215,7 +215,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {related.length > 0 && (
             <section className="mt-16" aria-label="Related stories">
               <h2 className="mb-6 font-heavy text-2xl tracking-tight">Related stories</h2>
-              <div className="grid gap-6 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
                 {related.map((a) => (
                   <TallCard key={a.id} article={a} />
                 ))}

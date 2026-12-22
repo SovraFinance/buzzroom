@@ -50,7 +50,7 @@ export function Feed({ initial, perPage }: { initial: FeedItem[]; perPage: numbe
 
   return (
     <div>
-      <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
         <AnimatePresence initial={false}>
           {items.map((item, i) => (
             <motion.article
@@ -58,7 +58,7 @@ export function Feed({ initial, perPage }: { initial: FeedItem[]; perPage: numbe
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: (i % perPage) * 0.05 }}
-              className={cn("group flex gap-4", i % 3 === 0 && "sm:flex-col")}
+              className={cn("group gap-4", i % 3 === 0 ? "flex flex-col" : "flex flex-row")}
             >
               <Link
                 href={`/article/${item.slug}`}

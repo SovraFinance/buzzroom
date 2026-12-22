@@ -91,7 +91,7 @@ export function SocialBuzzSection({ data }: { data: SocialSectionData }) {
               icon={YouTubeIcon}
               href={data.youtube[0].profileUrl}
             />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {data.youtube.map((entry, i) => (
                 <ScrollReveal key={entry.id} delay={i * 0.06}>
                   <YouTubeCard entry={entry} onPlay={setPlaying} />

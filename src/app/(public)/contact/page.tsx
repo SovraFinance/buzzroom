@@ -14,7 +14,7 @@ export default async function ContactPage() {
   const settings = await getSiteSettings();
   return (
     <StaticPage title="Contact" kicker="Say hello" intro="Questions, tips, corrections, partnerships — the editors read everything.">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           { icon: Mail, label: "Email", value: settings.contactEmail || "hello@buzzroom.test" },
           { icon: MessageCircle, label: "Press", value: "press@buzzroom.test" },

@@ -410,7 +410,7 @@ export function ArticleEditor({
   const availableTags = tags.filter((t) => !form.tagIds.includes(t.id) && (tagQuery ? t.name.toLowerCase().includes(tagQuery.toLowerCase()) : true));
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
       {/* ------------------------------------------------------------ main */}
       <div>
         {/* Top bar */}

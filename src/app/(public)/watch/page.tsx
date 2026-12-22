@@ -37,7 +37,7 @@ export default async function WatchPage() {
       {/* Featured video hero */}
       {featured && (
         <ScrollReveal>
-          <Link href={`/watch/${featured.slug}`} className="group mb-12 grid overflow-hidden rounded-3xl bg-night text-cream lg:grid-cols-2">
+          <Link href={`/watch/${featured.slug}`} className="group mb-12 grid grid-cols-1 overflow-hidden rounded-3xl bg-night text-cream lg:grid-cols-2">
             <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[400px]">
               {featured.thumbnailMediaId ? (
                 <Image
@@ -86,7 +86,7 @@ export default async function WatchPage() {
       </div>
 
       <SectionHeading kicker="Latest" title="Fresh clips" accent="#4263FF" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {rest.map((v, i) => (
           <ScrollReveal key={v.id} delay={i * 0.05}>
             <VideoCardView video={v} />

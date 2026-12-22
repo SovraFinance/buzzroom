@@ -105,7 +105,7 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
       {related.length > 0 && (
         <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6" aria-label="More videos">
           <h2 className="mb-6 font-heavy text-2xl tracking-tight">Keep watching</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((v) => (
               <VideoCardView key={v.id} video={v as VideoCard} />
             ))}

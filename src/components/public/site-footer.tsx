@@ -33,7 +33,7 @@ export function SiteFooter({
           </p>
         </div>
 
-        <div className="grid gap-12 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr]">
           {/* Brand panel */}
           <div>
             <Link href="/" className="flex items-center gap-2">

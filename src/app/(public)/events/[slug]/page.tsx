@@ -90,9 +90,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </div>
         </div>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div className="grid gap-4 rounded-3xl border border-line bg-surface p-6 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 rounded-3xl border border-line bg-surface p-6 sm:grid-cols-3">
               <p className="flex items-start gap-2.5 text-sm">
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-tangerine" />
                 <span>
@@ -162,7 +162,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       {related.length > 0 && (
         <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6" aria-label="More events">
           <h2 className="mb-6 font-heavy text-2xl tracking-tight">More upcoming</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((ev) => (
               <EventCardView key={ev.id} event={ev as EventCard} />
             ))}

@@ -194,7 +194,7 @@ export function EventManager({ events }: { events: EventRow[] }) {
               <Field label="Title"><Input value={editing.title} onChange={(e) => setEditing((f) => ({ ...f!, title: e.target.value }))} required /></Field>
               <Field label="Slug" hint="Auto from title"><Input value={editing.slug} onChange={(e) => setEditing((f) => ({ ...f!, slug: e.target.value }))} placeholder={slugify(editing.title)} /></Field>
               <Field label="Description"><Textarea rows={4} value={editing.description} onChange={(e) => setEditing((f) => ({ ...f!, description: e.target.value }))} /></Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Starts at">
                   <Input type="datetime-local" value={editing.startsAt} onChange={(e) => setEditing((f) => ({ ...f!, startsAt: e.target.value }))} required />
                 </Field>
@@ -202,11 +202,11 @@ export function EventManager({ events }: { events: EventRow[] }) {
                   <Input type="datetime-local" value={editing.endsAt} onChange={(e) => setEditing((f) => ({ ...f!, endsAt: e.target.value }))} />
                 </Field>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Venue"><Input value={editing.venue} onChange={(e) => setEditing((f) => ({ ...f!, venue: e.target.value }))} placeholder="Meadowlands Park" /></Field>
                 <Field label="Location"><Input value={editing.location} onChange={(e) => setEditing((f) => ({ ...f!, location: e.target.value }))} placeholder="Jersey City, NJ" /></Field>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Type">
                   <Select value={editing.kind} onChange={(e) => setEditing((f) => ({ ...f!, kind: e.target.value }))}>
                     {Object.entries(EVENT_KIND_META).map(([key, meta]) => (

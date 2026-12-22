@@ -123,7 +123,7 @@ export default async function AdminDashboard() {
         )}
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Performance */}
         <Card className="xl:col-span-2">
           <h2 className="mb-4 font-heavy text-lg tracking-tight">Article performance</h2>

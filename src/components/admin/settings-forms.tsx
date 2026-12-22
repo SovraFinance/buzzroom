@@ -59,20 +59,20 @@ export function SettingsForms({ bundle, authors }: { bundle: SettingsBundle; aut
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <Card>
         <h3 className="mb-4 font-heavy text-lg tracking-tight">General</h3>
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Website name"><Input value={general.siteName} onChange={(e) => setGeneral((g) => ({ ...g, siteName: e.target.value }))} /></Field>
             <Field label="Tagline"><Input value={general.tagline} onChange={(e) => setGeneral((g) => ({ ...g, tagline: e.target.value }))} /></Field>
           </div>
           <Field label="Description"><Textarea rows={3} value={general.description} onChange={(e) => setGeneral((g) => ({ ...g, description: e.target.value }))} /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Website URL" hint="Used for canonical URLs and sitemap"><Input value={general.siteUrl} onChange={(e) => setGeneral((g) => ({ ...g, siteUrl: e.target.value }))} placeholder="https://buzzroom.com" /></Field>
             <Field label="Contact email"><Input type="email" value={general.contactEmail} onChange={(e) => setGeneral((g) => ({ ...g, contactEmail: e.target.value }))} /></Field>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Contact phone"><Input value={general.contactPhone} onChange={(e) => setGeneral((g) => ({ ...g, contactPhone: e.target.value }))} /></Field>
             <Field label="Address"><Input value={general.address} onChange={(e) => setGeneral((g) => ({ ...g, address: e.target.value }))} /></Field>
           </div>

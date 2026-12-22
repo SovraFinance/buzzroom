@@ -38,7 +38,7 @@ export default async function PlaygroundPage() {
         <ScrollReveal>
           <Link
             href={`/quiz/${featured[0].slug}`}
-            className="group mb-12 grid overflow-hidden rounded-3xl bg-night text-cream lg:grid-cols-2"
+            className="group mb-12 grid grid-cols-1 overflow-hidden rounded-3xl bg-night text-cream lg:grid-cols-2"
           >
             <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[380px]">
               {featured[0].coverMediaId ? (
@@ -75,7 +75,7 @@ export default async function PlaygroundPage() {
       )}
 
       <SectionHeading kicker="All games" title="Pick your quiz" accent="#FF65B7" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[...featured.slice(1), ...rest].map((q, i) => (
           <ScrollReveal key={q.id} delay={i * 0.05}>
             <Link

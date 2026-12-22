@@ -70,7 +70,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
     <div className="space-y-4">
       <Button onClick={() => { setForm(EMPTY); setOpen(true); }}><Plus className="h-4 w-4" /> New category</Button>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {categories.map((c) => (
           <Card key={c.id} className="flex flex-col">
             <div className="flex items-start justify-between gap-3">
@@ -125,7 +125,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-surface-2" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Name" error={errors.name}>
                   <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required />
                 </Field>
@@ -151,7 +151,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
                   <input type="color" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))} className="h-8 w-10 cursor-pointer rounded-lg border border-line" aria-label="Custom color" />
                 </div>
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Display order">
                   <Input type="number" min={0} max={999} value={form.displayOrder} onChange={(e) => setForm((f) => ({ ...f, displayOrder: Number(e.target.value) }))} />
                 </Field>

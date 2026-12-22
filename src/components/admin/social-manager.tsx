@@ -216,7 +216,7 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
               <button type="button" onClick={() => setEditing(null)} className="rounded-full p-2 hover:bg-surface-2" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Platform">
                   <Select value={editing.platform} onChange={(e) => setEditing((f) => ({ ...f!, platform: e.target.value as EditorData["platform"] }))}>
                     {PLATFORMS.map((p) => <option key={p} value={p}>{p.charAt(0) + p.slice(1).toLowerCase()}</option>)}
@@ -229,7 +229,7 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
                 </Field>
               </div>
               <Field label="Title"><Input value={editing.title} onChange={(e) => setEditing((f) => ({ ...f!, title: e.target.value }))} required /></Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Creator name"><Input value={editing.creatorName} onChange={(e) => setEditing((f) => ({ ...f!, creatorName: e.target.value }))} required /></Field>
                 <Field label="Creator handle"><Input value={editing.creatorHandle} onChange={(e) => setEditing((f) => ({ ...f!, creatorHandle: e.target.value }))} placeholder="@creator" required /></Field>
               </div>
@@ -240,7 +240,7 @@ export function SocialManager({ entries, categories }: { entries: SocialRow[]; c
                 <Input value={editing.profileUrl} onChange={(e) => setEditing((f) => ({ ...f!, profileUrl: e.target.value }))} required />
               </Field>
               <Field label="Caption"><Textarea rows={3} value={editing.caption} onChange={(e) => setEditing((f) => ({ ...f!, caption: e.target.value }))} maxLength={600} /></Field>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="Duration label" hint="YouTube only, e.g. 3:33">
                   <Input value={editing.durationLabel} onChange={(e) => setEditing((f) => ({ ...f!, durationLabel: e.target.value }))} maxLength={12} />
                 </Field>

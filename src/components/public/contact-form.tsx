@@ -57,7 +57,7 @@ export function ContactForm() {
           <CircleAlert className="h-4 w-4" /> {message}
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Name</span>
           <input

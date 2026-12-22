@@ -133,7 +133,7 @@ export function MediaPicker({ open, onClose, onSelect, kind, title = "Choose med
           </div>
         </div>
 
-        <div className="grid flex-1 gap-3 overflow-y-auto p-5 scroll-slim sm:grid-cols-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 flex-1 gap-3 overflow-y-auto p-5 scroll-slim sm:grid-cols-3 md:grid-cols-4">
           {lib.items.map((asset) => (
             <button
               key={asset.id}

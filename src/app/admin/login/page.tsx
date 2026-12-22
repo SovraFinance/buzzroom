@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   const demo = process.env.NODE_ENV !== "production";
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-night text-night-text lg:block">
         <div className="absolute -left-24 -top-24 h-96 w-96 rotate-12 rounded-[3rem] bg-accent" />

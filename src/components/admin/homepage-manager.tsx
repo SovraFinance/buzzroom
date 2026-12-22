@@ -108,7 +108,7 @@ export function HomepageManager({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card>
           <h3 className="mb-1 font-heavy text-lg tracking-tight">Hero</h3>
           <p className="mb-4 text-sm text-muted">The big story at the top of the homepage. Falls back to the latest featured article when empty.</p>
@@ -195,7 +195,7 @@ export function HomepageManager({
         />
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card>
           <h3 className="mb-1 font-heavy text-lg tracking-tight">Playground picks</h3>
           <p className="mb-4 text-sm text-muted">Quizzes shown on the homepage. Empty = newest quizzes.</p>

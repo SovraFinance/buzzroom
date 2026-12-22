@@ -86,7 +86,7 @@ export default async function CategoryPage({
           {/* Article grid */}
           {gridItems.length > 0 && (
             <section className="mb-14" aria-label={`${category.name} articles`}>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {gridItems.map((a) => (
                   <GridCard key={a.id} article={a} />
                 ))}
@@ -98,7 +98,7 @@ export default async function CategoryPage({
           {railItems.length > 0 && (
             <section className="mb-14 rounded-3xl border border-line bg-surface p-6" aria-label="More from this section">
               <SectionHeading kicker="More" title="Latest in this section" className="mb-6" accent={category.color} />
-              <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
                 {railItems.map((a) => (
                   <CompactCard key={a.id} article={a} />
                 ))}
@@ -135,7 +135,7 @@ export default async function CategoryPage({
 
       {/* Newsletter mini */}
       <section className="mt-16 rounded-3xl bg-night px-6 py-10 text-night-text sm:px-10">
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-center">
           <div>
             <h2 className="font-heavy text-3xl tracking-tight">Never miss a beat</h2>
             <p className="mt-2 text-night-text/70">Get the best of {category.name} in your inbox every week.</p>

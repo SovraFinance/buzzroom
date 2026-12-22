@@ -219,7 +219,7 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
             </div>
 
             <div className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Title">
                   <Input value={editing.title} onChange={(e) => setEditing((f) => ({ ...f!, title: e.target.value }))} required />
                 </Field>
@@ -230,7 +230,7 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
               <Field label="Description">
                 <Textarea rows={2} value={editing.description} onChange={(e) => setEditing((f) => ({ ...f!, description: e.target.value }))} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Quiz type">
                   <Select value={editing.kind} onChange={(e) => setEditing((f) => ({ ...f!, kind: e.target.value as "PERSONALITY" | "KNOWLEDGE" }))}>
                     <option value="PERSONALITY">Personality (answers map to results)</option>
@@ -256,7 +256,7 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                 <div className="space-y-3">
                   {editing.results.map((r, i) => (
                     <div key={i} className="rounded-xl border border-line bg-surface p-3">
-                      <div className="grid gap-2 sm:grid-cols-[100px_1fr_auto]">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[100px_1fr_auto]">
                         <Input
                           value={r.key}
                           onChange={(e) => setEditing((f) => ({ ...f!, results: f!.results.map((x, xi) => (xi === i ? { ...x, key: slugify(e.target.value) } : x)) }))}
@@ -277,7 +277,7 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                         )}
                       </div>
                       <Textarea rows={2} className="mt-2" value={r.description} onChange={(e) => setEditing((f) => ({ ...f!, results: f!.results.map((x, xi) => (xi === i ? { ...x, description: e.target.value } : x)) }))} placeholder="Result description shown to the player…" />
-                      <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                         <MediaSelectField label="Result image (optional)" value={r.imageMediaId} onChange={(asset: MediaAssetDTO | null) => setEditing((f) => ({ ...f!, results: f!.results.map((x, xi) => (xi === i ? { ...x, imageMediaId: asset?.id ?? null } : x)) }))} />
                         {editing.results.length > 1 && (
                           <Button type="button" variant="ghost" onClick={() => setEditing((f) => ({ ...f!, results: f!.results.filter((_, xi) => xi !== i) }))} className="text-rose-600">
@@ -320,15 +320,16 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                         </div>
                       </div>
                       <Input value={q.prompt} onChange={(e) => setEditing((f) => ({ ...f!, questions: f!.questions.map((qq, x) => (x === i ? { ...qq, prompt: e.target.value } : qq)) }))} placeholder="Question prompt…" required />
-                      <div className="mt-3 space-y-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         {q.answers.map((a, ai) => (
-                          <div key={ai} className="flex items-center gap-2">
+                          <div key={ai} className="flex min-w-0 flex-1 items-center gap-2 sm:flex-nowrap">
                             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-2 font-heavy text-xs">{String.fromCharCode(65 + ai)}</span>
                             <Input
                               value={a.text}
                               onChange={(e) => setEditing((f) => ({ ...f!, questions: f!.questions.map((qq, x) => (x === i ? { ...qq, answers: qq.answers.map((aa, ax) => (ax === ai ? { ...aa, text: e.target.value } : aa)) } : qq)) }))}
                               placeholder={`Answer ${ai + 1}`}
                               required
+                              className="min-w-0 flex-1"
                             />
                             {editing.kind === "KNOWLEDGE" && (
                               <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-semibold" title="Mark as the correct answer">
@@ -339,12 +340,12 @@ export function QuizManager({ quizzes }: { quizzes: QuizRow[] }) {
                                   onChange={() => setEditing((f) => ({ ...f!, questions: f!.questions.map((qq, x) => (x === i ? { ...qq, answers: qq.answers.map((aa, ax) => ({ ...aa, isCorrect: ax === ai })) } : qq)) }))}
                                   className="h-4 w-4 accent-[#22A06B]"
                                 />
-                                Correct
+                                <span className="hidden sm:inline">Correct</span>
                               </label>
                             )}
                             {editing.kind === "PERSONALITY" && (
                               <Select
-                                className="w-40 shrink-0"
+                                className="w-36 shrink-0 sm:w-40"
                                 value={a.resultKey}
                                 onChange={(e) => setEditing((f) => ({ ...f!, questions: f!.questions.map((qq, x) => (x === i ? { ...qq, answers: qq.answers.map((aa, ax) => (ax === ai ? { ...aa, resultKey: e.target.value } : aa)) } : qq)) }))}
                                 title="Maps this answer to a result"

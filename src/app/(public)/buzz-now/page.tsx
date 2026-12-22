@@ -52,7 +52,7 @@ export default async function BuzzNowPage() {
               <p className="mb-4 flex items-center gap-2 font-heavy text-lg text-tangerine">
                 <Zap className="h-5 w-5" /> Breaking now
               </p>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {breaking.map((a) => (
                   <Link
                     key={a.id}
@@ -74,7 +74,7 @@ export default async function BuzzNowPage() {
       {/* Trending grid */}
       <section className="mb-16" aria-label="Trending stories">
         <SectionHeading kicker="Most shared" title="Trending stories" accent="#7657FF" />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {trending.slice(0, 6).map((a, i) => (
             <ScrollReveal key={a.id} delay={i * 0.05}>
               <GridCard article={a} />
@@ -83,7 +83,7 @@ export default async function BuzzNowPage() {
         </div>
       </section>
 
-      <div className="grid gap-12 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         {/* Most viewed */}
         <section className="lg:col-span-7" aria-label="Most read">
           <SectionHeading kicker="By the numbers" title="Most read today" accent="#FF713D" />

@@ -83,8 +83,8 @@ export function SiteHeader({
               <span className="font-heavy text-lg tracking-tight">{siteName}</span>
             </Link>
 
-            {/* Desktop nav */}
-            <nav aria-label="Sections" className="hidden items-center gap-0.5 lg:flex">
+            {/* Desktop nav — shown at xl (1280px+); below that, the hamburger menu guarantees no overflow */}
+            <nav aria-label="Sections" className="hidden items-center gap-0.5 xl:flex">
               <NavLink href="/" active={pathname === "/"}>Home</NavLink>
               <NavLink href="/buzz-now" active={isActive("/buzz-now")} color="#D9FF57">Buzz Now</NavLink>
               {categories.slice(0, 4).map((c) => (
@@ -118,7 +118,7 @@ export function SiteHeader({
               <button
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line xl:hidden"
                 aria-expanded={menuOpen}
                 aria-label="Toggle menu"
               >
@@ -130,7 +130,7 @@ export function SiteHeader({
 
         {/* Mobile menu */}
         {menuOpen && (
-          <div className="border-t border-line bg-surface lg:hidden">
+          <div className="border-t border-line bg-surface xl:hidden">
             <nav aria-label="Sections mobile" className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-4">
               <MobileLink href="/" active={pathname === "/"}>Home</MobileLink>
               <MobileLink href="/buzz-now" active={isActive("/buzz-now")} color="#D9FF57">Buzz Now</MobileLink>

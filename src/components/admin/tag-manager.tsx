@@ -62,7 +62,7 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
       {showForm && (
         <Card>
           <h3 className="mb-4 font-heavy">{editing ? `Edit “${editing.name}”` : "New tag"}</h3>
-          <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end">
+          <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end">
             <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} required /></Field>
             <Field label="Slug" hint="auto"><Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder={slugify(name)} /></Field>
             <Field label="Description"><Input value={description} onChange={(e) => setDescription(e.target.value)} /></Field>

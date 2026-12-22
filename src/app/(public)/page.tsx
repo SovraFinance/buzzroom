@@ -159,7 +159,7 @@ export default async function HomePage() {
             </p>
           </HeroReveal>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-12">
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <HeroReveal delay={0.15}>{heroData.hero && <FeatureCard article={heroData.hero} priority className="min-h-[420px] sm:min-h-[540px]" />}</HeroReveal>
             </div>
@@ -179,7 +179,7 @@ export default async function HomePage() {
       {/* ============================ BUZZ NOW ============================ */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Buzz now">
         <SectionHeading kicker="Right now" title="Buzz Now" href="/buzz-now" accent="#D9FF57" />
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <ScrollReveal>
               <div className="rounded-3xl bg-tangerine p-1.5">
@@ -187,7 +187,7 @@ export default async function HomePage() {
                   <p className="mb-4 flex items-center gap-2 font-heavy text-lg tracking-tight text-tangerine">
                     <Newspaper className="h-5 w-5" /> Breaking & trending
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {(await listPublishedArticles({ perPage: 4, orderBy: "views" })).items.map((a, i) => (
                       <Link
                         key={a.id}
@@ -266,7 +266,7 @@ export default async function HomePage() {
       {/* ========================= INTERNET THINGS ========================= */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Internet things">
         <SectionHeading kicker="Viral & meme economy" title="Internet Things" href="/tag/web-culture" accent="#FF65B7" />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {internetThings.slice(0, 4).map((a, i) => (
             <ScrollReveal key={a.id} delay={i * 0.07}>
               <GridCard article={a as never} />
@@ -291,7 +291,7 @@ export default async function HomePage() {
       <section className="bg-night py-16 text-cream" aria-label="Playground">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading kicker="Interactive" title="Playground" href="/playground" accent="#FF65B7" />
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {quizzes.slice(0, 3).map((quiz, i) => {
               const q = quiz as unknown as QuizFull & { _count?: { attempts: number } };
               return (
@@ -395,7 +395,7 @@ export default async function HomePage() {
       <section className="bg-surface-2/60 py-16" aria-label="Watch this">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading kicker="Video & reels" title="Watch This" href="/watch" accent="#4263FF" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {(videos as VideoCard[]).slice(0, 4).map((v, i) => (
               <ScrollReveal key={v.id} delay={i * 0.06}>
                 <Link href={`/watch/${v.slug}`} className="group block">
@@ -437,7 +437,7 @@ export default async function HomePage() {
 
       {/* ============================ POPULAR ============================= */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6" aria-label="Popular this week">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <SectionHeading kicker="Community favorites" title="Popular This Week" accent="#FF65B7" />
             <div className="rounded-3xl border border-line bg-surface p-5">
@@ -478,7 +478,7 @@ export default async function HomePage() {
           <div className="relative overflow-hidden rounded-3xl bg-purple px-6 py-16 text-white sm:px-12">
             <FloatBlob className="-right-16 -top-16 h-64 w-64 rotate-12" color="#D9FF57" />
             <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-pink/70 blur-2xl" />
-            <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
               <div>
                 <p className="font-display text-xs font-bold uppercase tracking-[0.25em] text-white/70">
                   The BUZZROOM newsletter

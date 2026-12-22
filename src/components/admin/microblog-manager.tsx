@@ -212,7 +212,7 @@ export function MicroblogManager({
             </div>
 
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Title">
                   <Input value={editing.title} onChange={(e) => setEditing((f) => ({ ...f!, title: e.target.value }))} required />
                 </Field>
@@ -223,7 +223,7 @@ export function MicroblogManager({
               <Field label="Description">
                 <Textarea rows={2} value={editing.description} onChange={(e) => setEditing((f) => ({ ...f!, description: e.target.value }))} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Category">
                   <Select value={editing.categoryId} onChange={(e) => setEditing((f) => ({ ...f!, categoryId: e.target.value }))}>
                     <option value="">None</option>

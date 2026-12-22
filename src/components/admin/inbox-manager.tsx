@@ -56,7 +56,7 @@ export function InboxManager({ submissions }: { submissions: InboxRow[] }) {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
         <Card className="divide-y divide-line p-0">
           {filtered.length === 0 ? (
             <div className="p-8"><EmptyState title="No messages" message="Contact form submissions land here." /></div>

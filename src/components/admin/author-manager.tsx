@@ -106,7 +106,7 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
     <div className="space-y-4">
       <Button onClick={() => { setForm(EMPTY); setOpen(true); }}><Plus className="h-4 w-4" /> New author</Button>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {authors.map((a) => (
           <Card key={a.id} className="flex flex-col">
             <div className="flex items-start justify-between gap-3">
@@ -156,11 +156,11 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
               <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-surface-2" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Name" error={errors.name}><Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required /></Field>
                 <Field label="Slug" error={errors.slug} hint="Auto from name"><Input value={form.slug} onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))} placeholder={slugify(form.name)} /></Field>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Email" error={errors.email}><Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required /></Field>
                 <Field label="Position"><Input value={form.position} onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))} placeholder="Senior Culture Editor" /></Field>
               </div>
@@ -168,7 +168,7 @@ export function AuthorManager({ authors }: { authors: AuthorRow[] }) {
               <MediaSelectField label="Profile picture" value={form.avatarMediaId} onChange={(asset: MediaAssetDTO | null) => setForm((f) => ({ ...f, avatarMediaId: asset?.id ?? null }))} />
               <details className="rounded-xl border border-line p-3">
                 <summary className="cursor-pointer text-sm font-semibold text-muted">Social links</summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {(["twitter", "instagram", "tiktok", "youtube", "linkedin", "website"] as const).map((key) => (
                     <Field key={key} label={key}>
                       <Input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={`https://${key === "website" ? "" : key + ".com/"}…`} />

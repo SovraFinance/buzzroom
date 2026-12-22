@@ -35,7 +35,7 @@ export default async function EventsPage() {
       </header>
 
       <SectionHeading kicker="Next up" title="Upcoming events" accent="#FF713D" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {upcoming.map((ev, i) => (
           <ScrollReveal key={ev.id} delay={i * 0.05}>
             <EventCardView event={ev as EventCard} />
@@ -46,7 +46,7 @@ export default async function EventsPage() {
       {past.length > 0 && (
         <section className="mt-16" aria-label="Past events">
           <SectionHeading kicker="Archive" title="Recently past" accent="#4263FF" />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {past.map((ev) => (
               <Link
                 key={ev.id}

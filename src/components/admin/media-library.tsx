@@ -89,7 +89,7 @@ export function MediaLibrary({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
       {/* Sidebar: filters + folders */}
       <aside className="space-y-4">
         <Card>
@@ -255,7 +255,7 @@ export function MediaLibrary({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="grid gap-5 p-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
               <div>
                 {selected.kind === "IMAGE" ? (
                   <Image src={selected.url} alt={selected.alt ?? ""} width={600} height={400} unoptimized className="w-full rounded-xl object-cover" />

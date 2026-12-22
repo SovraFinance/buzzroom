@@ -50,7 +50,7 @@ export default async function MicroblogIndexPage() {
       {/* Detail-style list */}
       <section className="mt-16" aria-label="All quick reads">
         <SectionHeading kicker="Archive" title="Latest Quick Reads" accent="#FF65B7" />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((m, i) => (
             <ScrollReveal key={m.id} delay={i * 0.04}>
               <a href={`/microblog/${m.slug}`} className="group block rounded-3xl border border-line bg-surface p-5 transition-all hover:-translate-y-1 hover:border-pink">
