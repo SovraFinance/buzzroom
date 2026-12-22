@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACCOUNTS, login, gotoWithRetry, waitForRowCommitted } from "./helpers";
+import { ACCOUNTS, login, gotoWithRetry } from "./helpers";
 
 const stamp = Date.now().toString(36).slice(-6);
 
@@ -80,13 +80,38 @@ test.describe("Social Buzz — social media integration", () => {
     await form.locator("input").nth(0).fill(`CMS Social Probe ${stamp}`);
     await form.locator("input").nth(1).fill("BUZZROOM Editors");
     await form.locator("input").nth(2).fill("@buzzroom");
-    // content URL — a real verified YouTube video NOT already in the seed
-    await form.locator("input").nth(3).fill("https://www.youtube.com/watch?v=RgKAFK5djSk");
-    await form.locator("input").nth(4).fill("https://www.youtube.com/@wizkhalifamusic9871");
-    await page.getByRole("button", { name: "Add to feed" }).click();
-    // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
-    // assert on the refreshed row instead — it only exists once the POST has committed
-    expect(await waitForRowCommitted(page, `CMS Social Probe ${stamp}`), "social entry row should appear after add").toBe(true);
+    // a real, verified YouTube video — a pool of famous videos so that a lingering
+    // entry from an interrupted previous run (same URL) doesn't clash forever
+    const VIDEO_POOL = [
+      { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", channel: "https://www.youtube.com/@RickAstleyYT" },
+      { url: "https://www.youtube.com/watch?v=9bZkp7q19f0", channel: "https://www.youtube.com/@officialpsy" },
+      { url: "https://www.youtube.com/watch?v=kJQP7kiw5Fk", channel: "https://www.youtube.com/@LuisFonsi" },
+      { url: "https://www.youtube.com/watch?v=JGwWNGJdvx8", channel: "https://www.youtube.com/@EdSheeran" },
+    ];
+    let added = false;
+    for (const video of VIDEO_POOL) {
+      await form.locator("input").nth(3).fill(video.url);
+      await form.locator("input").nth(4).fill(video.channel);
+      await page.getByRole("button", { name: "Add to feed" }).click();
+      // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
+      // assert on the refreshed row instead — it only exists once the POST has committed
+      const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
+      const clash = page.getByText("already in the social feed");
+      for (let i = 0; i < 40 && !added; i++) {
+        if (await row.isVisible().catch(() => false)) { added = true; break; }
+        if (await clash.isVisible().catch(() => false)) break; // try the next video
+        await page.waitForTimeout(1000);
+        if (i === 25) await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {}); // lost action response
+        if (i === 25) break; // after a reload the modal state is gone — retry with the next video
+      }
+      if (added) break;
+      // reopen the form for the next candidate (the modal may have been closed by the reload)
+      if (!(await page.locator("form").isVisible().catch(() => false))) {
+        await gotoWithRetry(page, "/admin/social");
+        await page.getByRole("button", { name: "Add entry" }).click();
+      }
+    }
+    expect(added, "social entry should have been added with one of the pool videos").toBe(true);
 
     // entry exists and is published by default
     await gotoWithRetry(page, "/admin/social/youtube");
