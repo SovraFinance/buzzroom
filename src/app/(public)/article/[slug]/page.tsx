@@ -166,6 +166,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               alt={article.coverCaption ?? article.title}
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 1152px"
               className="object-cover"
             />
