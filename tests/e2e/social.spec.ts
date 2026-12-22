@@ -80,13 +80,13 @@ test.describe("Social Buzz — social media integration", () => {
     await form.locator("input").nth(0).fill(`CMS Social Probe ${stamp}`);
     await form.locator("input").nth(1).fill("BUZZROOM Editors");
     await form.locator("input").nth(2).fill("@buzzroom");
-    // a real, verified YouTube video — a pool of famous videos so that a lingering
-    // entry from an interrupted previous run (same URL) doesn't clash forever
+    // a real, verified YouTube video — a pool of famous videos (none of them in the seed)
+    // so a lingering entry from an interrupted previous run can't clash forever
     const VIDEO_POOL = [
-      { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", channel: "https://www.youtube.com/@RickAstleyYT" },
-      { url: "https://www.youtube.com/watch?v=9bZkp7q19f0", channel: "https://www.youtube.com/@officialpsy" },
-      { url: "https://www.youtube.com/watch?v=kJQP7kiw5Fk", channel: "https://www.youtube.com/@LuisFonsi" },
+      { url: "https://www.youtube.com/watch?v=RgKAFK5djSk", channel: "https://www.youtube.com/@wizkhalifa" },
+      { url: "https://www.youtube.com/watch?v=fJ9rUzIMcZQ", channel: "https://www.youtube.com/@QueenOfficial" },
       { url: "https://www.youtube.com/watch?v=JGwWNGJdvx8", channel: "https://www.youtube.com/@EdSheeran" },
+      { url: "https://www.youtube.com/watch?v=60ItHLz5WEA", channel: "https://www.youtube.com/@AlanWalker" },
     ];
     let added = false;
     for (const video of VIDEO_POOL) {
