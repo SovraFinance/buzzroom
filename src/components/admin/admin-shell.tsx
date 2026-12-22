@@ -68,8 +68,18 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
   });
 
   async function logout() {
-    // Deterministic cookie clearing via a navigation response (see /api/auth/force-signout)
-    window.location.href = "/api/auth/force-signout";
+    // NextAuth v5 beta's client signOut() mishandles CSRF — call the endpoint directly
+    // with a fresh CSRF token, then navigate (its Set-Cookie clears both cookie prefixes)
+    try {
+      const csrf = await fetch("/api/auth/csrf").then((r) => r.json());
+      await fetch("/api/auth/signout", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ csrfToken: csrf.csrfToken, json: "true" }),
+      });
+    } finally {
+      window.location.href = "/admin/login";
+    }
   }
 
   return (
