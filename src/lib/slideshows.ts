@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { publishedWhere, ARTICLE_CARD_INCLUDE } from "@/lib/queries";
+import { formatDate } from "@/lib/utils";
 import type { Prisma } from "@prisma/client";
 
 export interface SlideshowSlideData {
@@ -72,7 +73,8 @@ async function loadSlideshow(where: Prisma.SlideshowWhereInput): Promise<Slidesh
       imageMediaId: slide.displayImageMediaId ?? slide.article.coverMediaId,
       imageAlt: slide.displayImage?.caption || slide.displayImage?.alt || slide.article.coverCaption || slide.article.title,
       author: { name: slide.article.author.name, slug: slide.article.author.slug },
-      publishedLabel: (slide.article.publishedAt ?? slide.article.createdAt).toISOString(),
+      // formatted on the server so SSR and hydration render identical text (no TZ drift)
+      publishedLabel: formatDate(slide.article.publishedAt ?? slide.article.createdAt),
       readingTime: slide.article.readingTime,
     }));
 

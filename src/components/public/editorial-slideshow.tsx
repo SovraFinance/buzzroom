@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { SlideshowData, SlideshowSlideData } from "@/lib/slideshows";
-import { cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * Editorial hero slideshow (homepage + category pages).
@@ -184,7 +184,7 @@ export function EditorialSlideshow({
                 <Link href={`/author/${slide.author.slug}`} className="font-semibold text-white hover:text-lime">
                   {slide.author.name}
                 </Link>
-                <span>{formatDate(slide.publishedLabel)}</span>
+                {slide.publishedLabel && <span>{slide.publishedLabel}</span>}
                 <span aria-hidden>·</span>
                 <span>{slide.readingTime} min read</span>
               </div>

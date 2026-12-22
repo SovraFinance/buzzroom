@@ -91,7 +91,7 @@ function buildPreview(slideshow: AdminSlideshow, fallbackColor: string): Slidesh
       imageMediaId: s.displayImageMediaId ?? s.articleCoverMediaId,
       imageAlt: s.customTitle?.trim() || s.articleTitle,
       author: { name: "Preview", slug: "" },
-      publishedLabel: new Date().toISOString(),
+      publishedLabel: "Preview",
       readingTime: 4,
     }));
   return {
