@@ -115,8 +115,15 @@ test.describe.serial("production deployment verification", () => {
       await row.getByLabel("More actions").click();
       page.once("dialog", (d) => d.accept());
       await row.getByRole("button", { name: "Delete" }).click();
-      await expect(rows).toHaveCount(before - 1, { timeout: 60_000 });
-      // let the RSC refresh settle before the next iteration
+      try {
+        // serverless + Neon cold starts can make the delete POST very slow — wait generously
+        await expect(rows).toHaveCount(before - 1, { timeout: 180_000 });
+      } catch {
+        // the action may still have committed after the timeout — reload and re-check
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(2000);
+        if ((await rows.count()) < before) continue;
+      }
       await page.waitForTimeout(1000);
     }
     await expect(rows).toHaveCount(0);

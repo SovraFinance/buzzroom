@@ -68,9 +68,14 @@ test.describe.serial("BUZZROOM publishing lifecycle", () => {
   });
 
   test("04 — published article appears on the homepage", async ({ page }) => {
-    await page.goto("/");
-    // on-demand revalidation propagates asynchronously on serverless — allow for edge lag
-    await expect(page.getByText(ARTICLE_TITLE).first()).toBeVisible({ timeout: 90_000 });
+    // on-demand revalidation propagates asynchronously on serverless/ISR — poll with fresh loads
+    let visible = false;
+    for (let i = 0; i < 12 && !visible; i++) {
+      await page.goto("/");
+      visible = await page.getByText(ARTICLE_TITLE).first().isVisible().catch(() => false);
+      if (!visible) await page.waitForTimeout(5000);
+    }
+    expect(visible, "published article should appear on the homepage").toBe(true);
   });
 
   test("05 — editor updates the article and the public page reflects it", async ({ page }) => {
