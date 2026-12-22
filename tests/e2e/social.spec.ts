@@ -83,16 +83,16 @@ test.describe("Social Buzz — social media integration", () => {
     await form.locator("input").nth(3).fill("https://www.youtube.com/watch?v=RgKAFK5djSk");
     await form.locator("input").nth(4).fill("https://www.youtube.com/@wizkhalifamusic9871");
     await page.getByRole("button", { name: "Add to feed" }).click();
-    await expect(page.locator("text=Social entry added")).toBeVisible({ timeout: 30_000 });
-    await page.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(1200);
+    // the manager shows a transient toast (auto-dismisses in ~3.5s) then auto-reloads;
+    // assert on the refreshed row instead — it only exists once the POST has succeeded
+    const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
+    await expect(row).toBeVisible({ timeout: 180_000 });
 
     // entry exists and is published by default
     await page.goto("/admin/social/youtube");
     await expect(page.getByText(`CMS Social Probe ${stamp}`)).toBeVisible();
 
     // delete it again — register the dialog handler before clicking the trash button
-    const row = page.locator("tr", { hasText: `CMS Social Probe ${stamp}` });
     page.once("dialog", (d) => d.accept());
     await row.getByLabel(`Delete CMS Social Probe ${stamp}`).click();
     await expect(row).toHaveCount(0, { timeout: 30_000 });

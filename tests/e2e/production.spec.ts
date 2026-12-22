@@ -101,4 +101,24 @@ test.describe.serial("production deployment verification", () => {
     await expect(page.locator("tr", { hasText: "Prod Verification" }).first()).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("tr", { hasText: "Prod Verification" }).first().getByText("Published").first()).toBeVisible();
   });
+
+  test("P08 — cleanup: remove verification probe articles (demo data stays clean)", async ({ page }) => {
+    await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
+    await page.goto(`/admin/articles?q=${encodeURIComponent("Prod Verification")}`);
+    await page.waitForLoadState("domcontentloaded");
+    // delete every probe article left by this or previous runs (delete lives in the row menu)
+    const rows = page.locator("tr", { hasText: "Prod Verification" });
+    for (let i = 0; i < 12; i++) {
+      const before = await rows.count();
+      if (before === 0) break;
+      const row = rows.first();
+      await row.getByLabel("More actions").click();
+      page.once("dialog", (d) => d.accept());
+      await row.getByRole("button", { name: "Delete" }).click();
+      await expect(rows).toHaveCount(before - 1, { timeout: 60_000 });
+      // let the RSC refresh settle before the next iteration
+      await page.waitForTimeout(1000);
+    }
+    await expect(rows).toHaveCount(0);
+  });
 });
