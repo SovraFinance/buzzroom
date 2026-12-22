@@ -9,16 +9,26 @@ import { NextResponse } from "next/server";
 export async function GET() {
   const response = new NextResponse(null, { status: 302, headers: { Location: "/admin/login" } });
   const expired = new Date(0);
-  const names = [
-    "authjs.session-token",
-    "authjs.session-token.0",
-    "authjs.session-token.1",
-    "authjs.session-token.2",
-    "authjs.callback-url",
-    "authjs.csrf-token",
+  const prefixes = ["authjs", "__Secure-authjs"];
+  const suffixes = [
+    "session-token",
+    "session-token.0",
+    "session-token.1",
+    "session-token.2",
+    "callback-url",
+    "csrf-token",
   ];
-  for (const name of names) {
-    response.cookies.set({ name, value: "", path: "/", expires: expired, httpOnly: true, sameSite: "lax" });
+  for (const prefix of prefixes) {
+    for (const suffix of suffixes) {
+      response.cookies.set({
+        name: `${prefix}.${suffix}`,
+        value: "",
+        path: "/",
+        expires: expired,
+        httpOnly: true,
+        sameSite: "lax",
+      });
+    }
   }
   return response;
 }

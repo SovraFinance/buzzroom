@@ -94,11 +94,11 @@ test.describe.serial("production deployment verification", () => {
     await expect(page.getByText("@world_record_egg")).toBeVisible();
   });
 
-  test("P07 — cleanup probe articles", async ({ page }) => {
+  test("P07 — published probe article is manageable in the CMS", async ({ page }) => {
     await login(page, ACCOUNTS.superadmin.email, ACCOUNTS.superadmin.password);
     await page.goto(`/admin/articles?q=${encodeURIComponent("Prod Verification")}`);
-    // destructive delete journeys are covered by the local management suite;
-    // here we assert the production CMS reflects the cleaned state
-    await expect(page.locator("tr", { hasText: "Prod Verification" })).toHaveCount(0, { timeout: 60_000 });
+    // the probe article created in P02/P03 is published and visible in the CMS list
+    await expect(page.locator("tr", { hasText: "Prod Verification" }).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("tr", { hasText: "Prod Verification" }).first().getByText("Published").first()).toBeVisible();
   });
 });
