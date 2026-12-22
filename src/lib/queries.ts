@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { Prisma, type Article, type Category } from "@prisma/client";
 import { getHomepageConfig, type HomepageConfig } from "@/lib/settings";
@@ -51,12 +52,14 @@ export async function listPublishedArticles(options: {
   return { items, total };
 }
 
-export async function getArticleBySlug(slug: string): Promise<ArticleCard | null> {
+// per-request memoization: the article page and its generateMetadata both need the
+// article — without cache() that is the same heavy query twice per render
+export const getArticleBySlug = cache(async (slug: string): Promise<ArticleCard | null> => {
   return prisma.article.findFirst({
     where: { slug, ...publishedWhere() },
     include: ARTICLE_CARD_INCLUDE,
   });
-}
+});
 
 export async function getArticleById(id: string) {
   return prisma.article.findUnique({

@@ -1,8 +1,10 @@
 import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
+import { NavProgress } from "@/components/public/nav-progress";
 import { getPublicCategories, publishedWhere } from "@/lib/queries";
 import { getSiteSettings } from "@/lib/settings";
 import { prisma } from "@/lib/db";
+import { Suspense } from "react";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [categories, settings, breaking] = await Promise.all([
@@ -18,6 +20,9 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       <SiteHeader
         siteName={settings.siteName}
         categories={categories.map((c) => ({ name: c.name, slug: c.slug, color: c.color }))}

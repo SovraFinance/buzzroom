@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // media is served from /api/media with immutable caching; keep optimized
+    // variants at the edge for a month instead of re-fetching sources every 60s
+    minimumCacheTTL: 2_592_000,
   },
   outputFileTracingRoot: __dirname,
   async headers() {

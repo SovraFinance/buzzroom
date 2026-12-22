@@ -10,9 +10,10 @@ import { ShareButtons } from "@/components/public/share-buttons";
 import { ViewTracker } from "@/components/public/view-tracker";
 import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
 
-// Article pages render per-request: guaranteed-fresh publish/unpublish state and
-// accurate engagement reads (spec: SSR where appropriate).
-export const dynamic = "force-dynamic";
+// Article pages use ISR (60s) with on-demand invalidation: the publish, unpublish,
+// archive and update actions call revalidatePath("/", "layout"), so freshly published
+// stories appear immediately while steady-state views are served from the CDN edge.
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
