@@ -7,7 +7,13 @@ import { NextResponse } from "next/server";
  * GET is safe here: logging out is not a sensitive state change.
  */
 export async function GET() {
-  const response = new NextResponse(null, { status: 302, headers: { Location: "/admin/login" } });
+  // Return a 200 page (not a redirect): Set-Cookie deletions are committed with the
+  // document response, then the page navigates to /admin/login. A 302 chain proved
+  // unreliable on production (the deletion could be dropped along the redirect).
+  const response = new NextResponse(
+    `<!doctype html><meta charset="utf-8"><title>Signing out…</title><p style="font-family:system-ui">Signing out…</p><script>location.replace("/admin/login");</script><noscript><a href="/admin/login">Continue to sign in</a></noscript>`,
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
   const expired = new Date(0);
   const prefixes = ["authjs", "__Secure-authjs"];
   const suffixes = [
